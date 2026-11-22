@@ -6,7 +6,7 @@ using System.Runtime.InteropServices.ComTypes;
 public partial class Studio {
  public const string ApplicationId="Botaneo.CaptureStudio.Desktop";
  [DllImport("shell32.dll",CharSet=CharSet.Unicode)] static extern int SetCurrentProcessExplicitAppUserModelID(string id);
- static void SetDesktopIdentity(){SetCurrentProcessExplicitAppUserModelID(ApplicationId);}
+ static void SetDesktopIdentity(){SetCurrentProcessExplicitAppUserModelID(ApplicationId+(TestBuild?".Test":""));}
  void ApplyApplicationIcon(){string path=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"CaptureStudio.ico");if(File.Exists(path))Icon=new Icon(path);else{var icon=Icon.ExtractAssociatedIcon(System.Reflection.Assembly.GetExecutingAssembly().Location);if(icon!=null)Icon=icon;}}
  [StructLayout(LayoutKind.Sequential)] struct PropertyKey {public Guid Format;public uint Id;}
  [StructLayout(LayoutKind.Explicit,Size=24)] struct PropertyValue {[FieldOffset(0)]public ushort Type;[FieldOffset(8)]public IntPtr Text;}

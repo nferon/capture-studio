@@ -10,12 +10,13 @@ using System.Windows.Forms;
 using Microsoft.Win32;
 
 public partial class Studio {
- static string InstanceName {get{return SetupCloseProtocol.PipeName;}}
+ public static bool TestBuild {get{return File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"test-build.txt"));}}
+ static string InstanceName {get{return SetupCloseProtocol.PipeName+(TestBuild?".Test":"");}}
  NamedPipeServerStream instanceServer;bool instanceClosing,startInBackground;string[] startupArguments=new string[0];bool suppressRecovery;
  public static int RunWindowsApp(string[] args){
   bool first;using(var mutex=new Mutex(true,"Local\\"+InstanceName,out first)){
    if(!first){try{using(var client=new NamedPipeClientStream(".",InstanceName,PipeDirection.Out)){client.Connect(5000);using(var writer=new StreamWriter(client)){writer.WriteLine(new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(args));writer.Flush();}}return 0;}catch(Exception ex){MessageBox.Show("Capture Studio est déjà lancé, mais ne répond pas encore. Réessayez dans quelques secondes.\n"+ex.Message);return 1;}}
-   try{SetDesktopIdentity();WindowCapture.EnableDpi();Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);var form=new Studio();form.startupArguments=args;form.startInBackground=args.Contains("--background");form.suppressRecovery=args.Length>0;form.InitializePersistence(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"CaptureStudio"));form.InitializeWindowsSession();var handle=form.Handle;form.StartInstanceServer();Application.Run(form);return 0;}finally{mutex.ReleaseMutex();}
+   try{SetDesktopIdentity();WindowCapture.EnableDpi();Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);var form=new Studio();form.startupArguments=args;form.startInBackground=args.Contains("--background");form.suppressRecovery=args.Length>0;form.InitializePersistence(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),(TestBuild?"CaptureStudio-Test":"CaptureStudio")));form.InitializeWindowsSession();var handle=form.Handle;form.StartInstanceServer();Application.Run(form);return 0;}finally{mutex.ReleaseMutex();}
   }
  }
  void StartInstanceServer(){
@@ -25,7 +26,7 @@ public partial class Studio {
   FormClosed+=delegate{instanceClosing=true;instanceServer.Dispose();};
  }
  void InitializeWindowsSession(){
-  RestoreWindowPlacement();ApplyWindowsTheme();UpdateJumpList();try{EnsureCaptureDirectory();}catch(Exception ex){status.Text="Dossier des captures indisponible : "+ex.Message;}
+  RestoreWindowPlacement();ApplyWindowsTheme();if(TestBuild){preferences.Hotkey=false;preferences.CheckUpdates=false;Text+=" — TEST PORTABLE";}else UpdateJumpList();try{EnsureCaptureDirectory();}catch(Exception ex){status.Text="Dossier des captures indisponible : "+ex.Message;}
   Microsoft.Win32.UserPreferenceChangedEventHandler changed=delegate{if(!IsDisposed&&IsHandleCreated)BeginInvoke(new Action(ApplyWindowsTheme));};SystemEvents.UserPreferenceChanged+=changed;FormClosed+=delegate{SystemEvents.UserPreferenceChanged-=changed;};
   Shown+=delegate{if(preferences.Hotkey){EnsureTray();TryRestoreHotkey();}if(startInBackground){EnsureTray();Hide();}else HandleLaunch(startupArguments);CheckStartupUpdate();};
  }

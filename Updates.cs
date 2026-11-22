@@ -47,6 +47,7 @@ public static class StudioUpdate {
 public partial class Studio {
  bool checkingUpdates;
  async Task CheckUpdates(bool interactive){
+  if(TestBuild){if(interactive)MessageBox.Show(this,"Cette version de test est indépendante. Utilisez la version installée pour rechercher les mises à jour officielles.","Version de test");return;}
   if(captureHost!=null){await captureHost.CheckUpdates(interactive);return;}
   if(checkingUpdates)return;checkingUpdates=true;
   try{

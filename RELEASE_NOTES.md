@@ -10,3 +10,12 @@ Capture Studio 0.16.0 — redresser et améliorer vos photos.
 La détection de contours n'est pas une reconnaissance sémantique de téléphone. Une photo peu contrastée ou un fond chargé peut demander un ajustement manuel des coins. Aucun envoi de photo à un service d'analyse n'est effectué.
 
 L'installateur et l'exécutable ne sont pas encore signés Authenticode.
+
+## 0.17.0 — version de test portable
+
+- Zoom et déplacement dans la sélection des quatre coins, avec retour à la vue complète.
+- Comparaison avec l’original dans le redressement.
+- Aperçu de navigation limité en taille pendant le déplacement ; export en pleine résolution.
+- Aide de navigation et intitulés contextuels plus clairs.
+- Proposition de restauration des brouillons des fenêtres secondaires, avec copie de secours.
+- Archive de test indépendante : session, préférences et brouillons séparés ; aucune mise à jour officielle installée depuis cette version.

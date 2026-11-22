@@ -1,9 +1,9 @@
-param([string]$BinaryDirectory=(Join-Path $PSScriptRoot '..\dist'),[switch]$IncludeOcr,[switch]$IncludeNetwork)
+﻿param([string]$BinaryDirectory=(Join-Path $PSScriptRoot '..\dist'),[switch]$IncludeOcr,[switch]$IncludeNetwork)
 $ErrorActionPreference='Stop'
 $repo=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $bin=[IO.Path]::GetFullPath($BinaryDirectory)
 $compiler=Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
-$tests=@('VerifyImageAdjustments','VerifyInstallerShutdown','VerifyUpdates','VerifyCaptureDelay','VerifyClearCapture','VerifyExportShortcuts')
+$tests=@('VerifyNavigationRecovery','VerifyImageAdjustments','VerifyInstallerShutdown','VerifyUpdates','VerifyCaptureDelay','VerifyClearCapture','VerifyExportShortcuts')
 if($IncludeOcr){$tests+='VerifyOcrSelection'}
 if($IncludeNetwork){$tests+='VerifyLiveUpdates'}
 foreach($test in $tests){
@@ -13,5 +13,3 @@ foreach($test in $tests){
  Push-Location $bin
  try{& (Join-Path $bin "$test.exe");if($LASTEXITCODE -ne 0){throw "Echec de $test"}}finally{Pop-Location}
 }
-
-

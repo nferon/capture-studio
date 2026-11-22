@@ -14,11 +14,12 @@ public partial class Studio {
  string EnsureCaptureDirectory(){string path=Path.GetFullPath(CaptureDirectoryPath());Directory.CreateDirectory(path);return path;}
  List<Studio> CaptureWindows(){var root=CaptureHost;return new[]{root}.Concat(root.captureChildren.Where(w=>!w.IsDisposed)).ToList();}
  protected virtual void OpenNewWindow(string[] args){var window=CreateCaptureWindow();window.HandleLaunch(args);}
- Studio CreateCaptureWindow(){
+ Studio CreateCaptureWindow(){return CreateRecoveredWindow(null);}
+ Studio CreateRecoveredWindow(string recoveryDirectory){
   var root=CaptureHost;var window=new Studio();window.captureHost=root;window.suppressRecovery=true;
   window.preferences=json.Deserialize<StudioPreferences>(json.Serialize(root.preferences));
   window.preferences.CloseToTray=false;
-  if(root.persistenceEnabled)window.InitializePersistence(Path.Combine(root.dataDirectory,"fenetres",Guid.NewGuid().ToString("N")));
+  if(root.persistenceEnabled)window.InitializePersistence(recoveryDirectory??Path.Combine(root.dataDirectory,"fenetres",Guid.NewGuid().ToString("N")));
   window.captureMode.SelectedIndex=captureMode.SelectedIndex;window.delay.Value=delay.Value;
   window.StartPosition=FormStartPosition.Manual;window.Bounds=VisiblePlacement(new Rectangle(Left+32,Top+32,Width,Height),Screen.AllScreens.Select(s=>s.WorkingArea).ToArray());
   root.captureChildren.Add(window);window.FormClosed+=delegate{root.captureChildren.Remove(window);};

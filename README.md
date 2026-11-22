@@ -73,3 +73,11 @@ Luminosité, contraste et saturation sont réglables. Le bouton d’amélioratio
 La validation crée une **nouvelle image dans une autre fenêtre**, en conservant l’original et son projet. Les annotations déjà présentes font partie du rendu de la copie corrigée et y sont donc intégrées aux pixels ; elles restent modifiables dans la fenêtre d’origine. Annuler ne remplace pas l’image.
 
 Après un recadrage, une proposition peut s’ouvrir lorsqu’un contour incliné est détecté avec une qualité suffisante. Cette proposition est désactivable dans Paramètres. Les images et aperçus restent en mémoire pendant ces traitements locaux ; ils ne sont envoyés à aucun service d’analyse. Les tests publics utilisent uniquement des images synthétiques.
+
+## Version de test 0.17
+
+- Navigation : Espace + glisser ou bouton central, zoom sous le pointeur. Aperçu de déplacement limité à 2048 pixels ; export conservé en pleine résolution.
+- Redressement : zoom sur les coins, déplacement, bouton Ajuster et comparaison avec l’original.
+- Réglages contextuels et aide de navigation plus explicites.
+- Restauration proposée pour les brouillons de toutes les fenêtres, avec lecture de la copie de secours si nécessaire. Les fichiers restent locaux.
+- `scripts/package-test.ps1` fabrique une archive portable avec une liste fermée de fichiers. Le marqueur `test-build.txt` sépare la session, les réglages et les brouillons de la version installée, sans mise à jour automatique ni activation automatique d’Impr. écran.
