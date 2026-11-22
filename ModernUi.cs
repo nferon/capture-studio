@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -77,10 +77,9 @@ public partial class Studio {
   CreateElementActions(inspector);InitializeFeatures(tools,inspector,files);
   // Background effects are document properties, separate from the selected annotation.
   effects.Controls.Add(blurLabel);blurLabel.Text="Intensité du flou";inspector.Controls.Remove(blurControl);blurSlider=new ValueSlider(blurControl);effects.Controls.Add(blurSlider);tips.SetToolTip(blurSlider,"0 : aucun flou. Les zones nettes et les loupes restent lisibles.");bool effectsOpen=false;blurLabel.Visible=blurSlider.Visible=false;effectsToggle.Click+=delegate{effectsOpen=!effectsOpen;blurLabel.Visible=blurSlider.Visible=effectsOpen;effectsToggle.Text=effectsOpen?"Effets de fond ▴":"Effets de fond ▾";};
-  emptySelection=new Label(){Text="Votre image, au premier plan.\n\nSélectionnez une annotation pour afficher ses réglages.\n\nEspace + glisser : déplacer la vue\nMolette : zoom sous le pointeur\n\nCtrl + clic : sélection multiple\nClic droit : actions",Width=240,Height=230,ForeColor=StudioTheme.Secondary,Margin=new Padding(8,12,0,0)};sidebar.Controls.Add(emptySelection);
+  emptySelection=new Label(){Text="Votre image, au premier plan.\n\nSélectionnez une annotation pour afficher ses réglages.\n\nEspace + glisser : déplacer la vue\nMolette : zoom sous le pointeur\n\nAlt + glisser : dupliquer\nCtrl + clic : sélection multiple\nClic droit : actions",Width=240,Height=230,ForeColor=StudioTheme.Secondary,Margin=new Padding(8,12,0,0)};sidebar.Controls.Add(emptySelection);
   status.Dock=DockStyle.Fill;status.Font=new Font("Segoe UI",9);status.ForeColor=Color.FromArgb(111,120,140);status.Padding=new Padding(16,7,0,0);status.Text="Prêt à capturer • Importer une image depuis le menu …";status.Margin=Padding.Empty;root.Controls.Add(status,0,2);
-  ConfigureFileToolbarLayout(root,header,captureBar,files);InitializeLocalEffects(inspector);InitializeEditingTools();InitializeViewport(root);canvas.Paint+=PaintCanvas;canvas.MouseDown+=Down;canvas.MouseMove+=DragMark;canvas.MouseUp+=delegate{dragging=false;};canvas.DoubleClick+=delegate{EditText();};canvas.Resize+=delegate{canvas.Invalidate();};RefreshSelection();
+  ConfigureFileToolbarLayout(root,header,captureBar,files);InitializeLocalEffects(inspector);InitializeEditingTools();InitializeViewport(root);canvas.Paint+=PaintCanvas;canvas.MouseDown+=Down;canvas.MouseMove+=DragMark;canvas.MouseUp+=delegate{dragging=false;duplicatePending=null;};canvas.DoubleClick+=delegate{EditText();};canvas.Resize+=delegate{canvas.Invalidate();};RefreshSelection();
  }
  void RefreshModernProperties(){if(propertyCard==null||emptySelection==null)return;bool has=selected!=null;propertyCard.Visible=has;emptySelection.Visible=!has;bool sized=has&&(selected.Kind=="Loupe"||selected.Kind=="Texte"||selected.Kind=="Numéro");sizeTitle.Visible=sizeSlider.Visible=sized;thicknessHeading.Visible=thicknessSlider.Visible=has&&(selected.Kind=="Loupe"||selected.Kind=="Flèche"||(selected.Kind=="Flou local"&&selected.BlurBorder));bool color=has&&selected.Kind!="Zone nette"&&(selected.Kind!="Flou local"||selected.BlurBorder);colorHeading.Visible=colorPalette.Visible=colorButton.Visible=color;selectionTitle.Text=has?selected.Kind:"";if(has){sizeTitle.Text=selected.Kind=="Loupe"?"Diamètre de la loupe (px)":selected.Kind=="Numéro"?"Taille du numéro (px)":"Taille du texte (px)";}if(blurSlider!=null)blurSlider.Enabled=photo!=null;RefreshEditorActions();}
 }
-

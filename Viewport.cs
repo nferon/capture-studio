@@ -28,7 +28,7 @@ public partial class Studio {
   var plus=ModernButton(controls,"+","",delegate{ZoomStep(1.25f);},32,false);plus.Height=26;plus.BackColor=BackColor;
   var fit=ModernButton(controls,"Ajuster","",FitImage,78,false);fit.Height=26;fit.BackColor=BackColor;tips.SetToolTip(fit,"Afficher la capture entière");
   canvas.MouseWheel+=delegate(object sender,MouseEventArgs e){if(e.Delta!=0){UpdateViewport();ZoomAt(scale*(float)Math.Pow(1.25,e.Delta/120.0),e.Location);}};
-  canvas.MouseDown+=PanDown;canvas.MouseMove+=PanMove;canvas.MouseUp+=delegate(object sender,MouseEventArgs e){if(panning&&e.Button==panButton)EndPan();};canvas.MouseCaptureChanged+=delegate{if(panning&&!canvas.Capture)EndPan();};
+  canvas.MouseDown+=PanDown;canvas.MouseMove+=PanMove;canvas.MouseUp+=delegate(object sender,MouseEventArgs e){if(panning&&e.Button==panButton)EndPan();};canvas.MouseCaptureChanged+=delegate{if(panning&&!canvas.Capture)EndPan();if(!canvas.Capture)duplicatePending=null;};
   canvas.MouseEnter+=delegate{if(photo!=null&&!capturing&&textTarget==null)canvas.Focus();};canvas.MouseDown+=delegate{canvas.Focus();};canvas.Resize+=delegate{UpdateViewport();};tips.SetToolTip(canvas,"Molette : zoom sous le pointeur • Espace + glisser ou clic molette maintenu : déplacer la vue • Ajuster : voir toute la capture");UpdateViewport();
  }
 }

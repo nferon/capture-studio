@@ -1,4 +1,4 @@
-Capture Studio 0.16.0 — redresser et améliorer vos photos.
+﻿Capture Studio 0.16.0 — redresser et améliorer vos photos.
 
 - Détection locale d'un contour rectangulaire et quatre coins ajustables pour la correction de perspective.
 - Aperçu avant/après, rotation fine et quarts de tour, choix des proportions.
@@ -19,3 +19,7 @@ L'installateur et l'exécutable ne sont pas encore signés Authenticode.
 - Aide de navigation et intitulés contextuels plus clairs.
 - Proposition de restauration des brouillons des fenêtres secondaires, avec copie de secours.
 - Archive de test indépendante : session, préférences et brouillons séparés ; aucune mise à jour officielle installée depuis cette version.
+
+## 0.17.1 — duplication rapide
+
+Maintenez Alt puis glissez un élément pour créer une copie indépendante : flou local, texte, flèche, loupe, numéro ou autre annotation. Les réglages sont conservés et les numéros suivent la séquence. Un simple Alt+clic ne duplique pas. Ctrl+Z annule la duplication et le déplacement ensemble. Alt pressé pendant un déplacement déjà commencé désactive seulement l’aimantation.
