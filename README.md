@@ -1,4 +1,4 @@
-# Capture Studio
+﻿# Capture Studio
 
 Outil Windows de capture et d'annotation pour préparer des tutoriels : capture de zone, de fenêtre ou de l'écran, retardateur, flèches, numéros, texte, loupes circulaires, surlignage, masques et flou local.
 
@@ -81,3 +81,9 @@ Après un recadrage, une proposition peut s’ouvrir lorsqu’un contour inclin�
 - Réglages contextuels et aide de navigation plus explicites.
 - Restauration proposée pour les brouillons de toutes les fenêtres, avec lecture de la copie de secours si nécessaire. Les fichiers restent locaux.
 - `scripts/package-test.ps1` fabrique une archive portable avec une liste fermée de fichiers. Le marqueur `test-build.txt` sépare la session, les réglages et les brouillons de la version installée, sans mise à jour automatique ni activation automatique d’Impr. écran.
+
+## Essai vidéo 0.18
+
+Ouvrir **Vidéo tuto…**, choisir une source, les effets de souris et un emplacement MP4, puis cliquer sur **Enregistrer (3 s)**. Garder la fenêtre à filmer au premier plan. **Ctrl+Maj+F9** met en pause ou reprend ; **Ctrl+Maj+F10** arrête et enregistre. Le panneau se réduit pendant la prise et reste accessible dans la barre des tâches.
+
+L’essai est sans son, limité à dix minutes, vingt images/s maximum et 1920 pixels sur le grand côté. « Contenu de Chrome » utilise les limites de la page accessibles à Windows ; si Chrome ne les expose pas, utiliser **Zone manuelle** en excluant les barres. La capture repose sur la zone visible à l’écran : vérifier la vidéo avant partage. Le repère violet est généré à partir du pointeur système, sans récupérer l’indicateur interne de Codex. Les actions d’automatisation sans déplacement du pointeur système ne créent pas de déplacement du repère.

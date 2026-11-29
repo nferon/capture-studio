@@ -23,3 +23,14 @@ L'installateur et l'exécutable ne sont pas encore signés Authenticode.
 ## 0.17.1 — duplication rapide
 
 Maintenez Alt puis glissez un élément pour créer une copie indépendante : flou local, texte, flèche, loupe, numéro ou autre annotation. Les réglages sont conservés et les numéros suivent la séquence. Un simple Alt+clic ne duplique pas. Ctrl+Z annule la duplication et le déplacement ensemble. Alt pressé pendant un déplacement déjà commencé désactive seulement l’aimantation.
+
+## 0.18.0 — essai vidéo et pointeur de tuto
+
+- Bouton « Vidéo tuto… » dans la colonne de gauche ; export MP4/H.264 avec les composants Media Foundation de Windows, sans dépendance téléchargée.
+- Version vidéo sans son : maximum 20 images/s et 1920 pixels sur le grand côté, durée enregistrée limitée à dix minutes.
+- Source : contenu de Chrome détecté à partir des limites du document accessible, fenêtre visible ou zone manuelle. Aucun accès au texte de la page, à l’adresse ou aux favoris pour déterminer le cadre. Si les limites ne sont pas disponibles, sélection manuelle nécessaire.
+- La capture est effectuée sur l’écran : garder la fenêtre visible au premier plan. Attente automatique en cas de perte du premier plan, fenêtre réduite/hors écran ou recouvrement détecté. Cette détection de recouvrement reste partielle : vérifier la vidéo avant partage. Le cadre est revérifié après chaque capture ; une image dont le cadre a changé est écartée. Les changements de taille sont ajustés dans le format vidéo initial avec marges.
+- Pointeur de tuto violet généré, halo, impulsions des clics et taille réglable ; option de curseur Windows. Il suit le pointeur du système et les événements souris Windows, y compris injectés ; les actions d’automatisation qui ne déplacent pas ce pointeur ne génèrent pas de trajet fictif. L’indicateur interne de Codex n’est pas récupéré.
+- Décompte de trois secondes. Ctrl+Maj+F9 : pause/reprise ; Ctrl+Maj+F10 : arrêt et finalisation. Le panneau se réduit pendant la vidéo ; on peut le rouvrir par la barre des tâches. Si les raccourcis sont occupés, l’enregistrement ne démarre pas.
+- Données : images en mémoire, MP4 temporaire dans le dossier de destination uniquement pendant l’encodage, puis remplacement du fichier de destination après finalisation réussie. Le fichier existant reste intact si l’enregistrement échoue. Un arrêt brutal du processus peut laisser un MP4 partiel dans ce dossier. Les clics sont observés uniquement pendant la session ; aucune liste de coordonnées ni aucun contenu de capture n’est transmis.
+- Vérifications locales sur images synthétiques : MP4 encodé puis décodé par Windows, durée sans pauses/attentes, changement de cadre rejeté, fichier existant conservé en cas d’erreur, nettoyage des fichiers temporaires et aperçu du panneau. Détection du contenu de Chrome et capture réelle à valider sur les configurations de test.
