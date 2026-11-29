@@ -4,30 +4,26 @@ using System.Drawing.Drawing2D;
 using System.Runtime.InteropServices;
 using System.Diagnostics;
 using System.Collections.Generic;
-using System.Windows.Automation;
 
 public class VideoTarget {
- public IntPtr Window;public Rectangle Region;public bool ChromePage,FixedRegion;
- public static Rectangle FindChromePage(IntPtr window){
-  if(!IsChrome(window))throw new InvalidOperationException("La fenêtre Chrome choisie n’est plus disponible.");
-  var root=AutomationElement.FromHandle(window);var elements=root.FindAll(TreeScope.Descendants,new PropertyCondition(AutomationElement.ControlTypeProperty,ControlType.Document));Rectangle best=Rectangle.Empty;var bounds=WindowCapture.BoundsFor(window);
-  foreach(AutomationElement element in elements){var current=element.Current;if(current.IsOffscreen)continue;var r=current.BoundingRectangle;if(r.IsEmpty)continue;var candidate=Rectangle.FromLTRB((int)Math.Ceiling(r.Left),(int)Math.Ceiling(r.Top),(int)Math.Floor(r.Right),(int)Math.Floor(r.Bottom));if(candidate.Width<100||candidate.Height<80||!bounds.Contains(candidate))continue;if((long)candidate.Width*candidate.Height>(long)best.Width*best.Height)best=candidate;}
-  if(best.IsEmpty)throw new InvalidOperationException("Chrome ne fournit pas les limites de la page. Utilisez Zone manuelle, sans inclure les barres.");return best;
+ public IntPtr Window;public Rectangle Region,WindowCrop;public Size ReferenceSize;public bool FixedRegion;
+ public static Rectangle CropBounds(Rectangle window,Rectangle crop,Size reference){
+  if(window.Size!=reference)throw new InvalidOperationException("En attente : la fenêtre a changé de taille. Retrouvez sa taille initiale ou arrêtez et refaites le cadrage.");
+  if(crop.Width<8||crop.Height<8||!new Rectangle(Point.Empty,reference).Contains(crop))throw new InvalidOperationException("Le cadrage n’est plus valide. Sélectionnez à nouveau la zone.");
+  crop.Offset(window.Location);return crop;
  }
- [DllImport("user32.dll")]static extern uint GetWindowThreadProcessId(IntPtr window,out uint process);
  [DllImport("user32.dll")]static extern IntPtr GetForegroundWindow();
  [DllImport("user32.dll")]static extern IntPtr GetAncestor(IntPtr window,uint flag);
  [DllImport("user32.dll")]static extern IntPtr WindowFromPoint(Point point);
- public static bool IsChrome(IntPtr window){try{uint id;GetWindowThreadProcessId(window,out id);return Process.GetProcessById((int)id).ProcessName.Equals("chrome",StringComparison.OrdinalIgnoreCase);}catch{return false;}}
  public virtual Rectangle Resolve(){
-  Rectangle r=FixedRegion?Region:ChromePage?FindChromePage(Window):WindowCapture.BoundsFor(Window);
+  Rectangle r;if(FixedRegion)r=Region;else{var bounds=WindowCapture.BoundsFor(Window);r=WindowCrop.IsEmpty?bounds:CropBounds(bounds,WindowCrop,ReferenceSize);}
   if(Window!=IntPtr.Zero&&GetForegroundWindow()!=Window)throw new InvalidOperationException("En attente : remettez la fenêtre choisie au premier plan.");
   if(!System.Windows.Forms.SystemInformation.VirtualScreen.Contains(r))throw new InvalidOperationException("En attente : la zone doit rester entièrement sur les écrans.");
   if(Window!=IntPtr.Zero){for(int y=0;y<3;y++)for(int x=0;x<3;x++){var point=new Point(r.Left+2+(r.Width-5)*x/2,r.Top+2+(r.Height-5)*y/2);if(GetAncestor(WindowFromPoint(point),2)!=Window)throw new InvalidOperationException("En attente : une autre fenêtre masque la zone.");}}
   if((long)r.Width*r.Height>64000000)throw new InvalidOperationException("Zone trop grande : choisissez une fenêtre ou une zone plus petite.");
   if(r.Width<8||r.Height<8)throw new InvalidOperationException("Zone trop petite.");return r;
  }
- public override string ToString(){return ChromePage?"Contenu de Chrome":FixedRegion?"Zone manuelle":"Fenêtre";}
+ public override string ToString(){return FixedRegion?"Zone de l’écran":WindowCrop.IsEmpty?"Fenêtre entière":"Fenêtre recadrée";}
 }
 
 public sealed class TutorialPointer:IDisposable {

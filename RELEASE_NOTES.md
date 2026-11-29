@@ -1,3 +1,11 @@
+﻿## 0.18.1 — cadrage explicite et panneau vidéo simplifié
+
+- Remplacement de la détection automatique du contenu de Chrome par un cadrage visuel : sélectionner une fenêtre, tracer la partie à conserver et vérifier son aperçu. Fonctionne aussi pour les autres applications.
+- Le cadre suit la fenêtre lorsqu’elle se déplace. Si sa taille change, l’enregistrement se met en attente, sans élargir automatiquement le cadre : retrouver la taille initiale ou arrêter puis refaire le cadrage.
+- Deux onglets « Capture » et « Pointeur », avec commandes d’enregistrement et raccourcis visibles en permanence. Le bouton Enregistrer s’active après confirmation du cadrage.
+- Aperçu du cadrage conservé uniquement en mémoire ; aucun envoi ni nouvelle conservation d’image.
+- Tests synthétiques : déplacement sur plusieurs écrans, rejet du redimensionnement et des cadres hors limites, encodage MP4, pause/reprise, préservation des fichiers, vues claire et sombre.
+
 ﻿Capture Studio 0.16.0 — redresser et améliorer vos photos.
 
 - Détection locale d'un contour rectangulaire et quatre coins ajustables pour la correction de perspective.
