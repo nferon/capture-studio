@@ -54,7 +54,7 @@ Le workflow manuel **Build and release** compile, teste, construit et vérifie l
 
 ## Logos et droits
 
-Les logos Discord et WhatsApp proviennent de [Simple Icons](https://github.com/simple-icons/simple-icons). Leurs sources et la licence associée sont conservées dans `assets/`. Ils identifient les applications de destination ; Capture Studio n'est pas affilié à ces services.
+Les logos Discord, WhatsApp et OpenAI / ChatGPT proviennent de [Simple Icons](https://github.com/simple-icons/simple-icons). Leurs sources et la licence associée sont conservées dans `assets/`. Ils identifient les applications de destination ; Capture Studio n'est pas affilié à ces services.
 
 La licence des sources de Capture Studio reste à définir par l'auteur. Leur publication ne constitue pas, à elle seule, l'octroi d'une licence de réutilisation.
 
@@ -87,3 +87,9 @@ Après un recadrage, une proposition peut s’ouvrir lorsqu’un contour inclin�
 Ouvrir **Vidéo tuto…**, choisir une source, les effets de souris et un emplacement MP4, puis cliquer sur **Enregistrer (3 s)**. Garder la fenêtre à filmer au premier plan. **Ctrl+Maj+F9** met en pause ou reprend ; **Ctrl+Maj+F10** arrête et enregistre. Le panneau se réduit pendant la prise et reste accessible dans la barre des tâches.
 
 L’essai est sans son, limité à dix minutes, vingt images/s maximum et 1920 pixels sur le grand côté. Choisir **Une partie d’une fenêtre**, sélectionner Chrome puis **Choisir le cadrage…** : tracer la partie de la page à garder, sous les barres à exclure, et confirmer. Un aperçu permet de vérifier le résultat avant de démarrer. Pour modifier le cadre : glisser à l’intérieur pour le déplacer, utiliser les huit poignées pour le redimensionner, ou les flèches du clavier pour le décaler au pixel près (Maj : 10 pixels). Le dernier cadrage confirmé par fenêtre est repris pendant la session ; Annuler le préserve. « Retracer » ou un glissement à l’extérieur permet de recommencer. Le cadre suit les déplacements de la fenêtre ; en cas de redimensionnement, la vidéo se met en attente : retrouver la taille initiale ou arrêter puis refaire le cadrage. Les modes **Fenêtre entière** et **Zone fixe de l’écran** restent disponibles. Les onglets **Capture** et **Pointeur** séparent les réglages, les commandes d’enregistrement restant visibles. La capture repose sur la zone visible à l’écran : vérifier la vidéo avant partage. Le repère violet est généré à partir du pointeur système, sans récupérer l’indicateur interne de Codex. Les actions d’automatisation sans déplacement du pointeur système ne créent pas de déplacement du repère.
+
+## Partages rapides personnalisés
+
+Dans **Partager → Choisir les favoris / Ajouter une application**, cocher ChatGPT ou choisir **Ajouter une application…**. Rechercher une application installée ou utiliser **Parcourir le PC…** pour un programme .exe ou un raccourci .lnk. Enregistrer pour retrouver ces destinations dans le menu. « Retirer ce raccourci » enlève uniquement le favori de Capture Studio, sans désinstaller l’application.
+
+L’image est copiée dans le presse-papiers, puis l’application est ouverte : coller avec Ctrl+V et choisir soi-même la conversation et l’envoi. ChatGPT utilise l’application installée portant ce nom ; si elle n’est pas trouvée, le site chatgpt.com est ouvert. Aucun contenu n’est inséré dans le lien ni envoyé automatiquement. Les noms et chemins des applications choisies sont conservés uniquement dans les préférences locales.

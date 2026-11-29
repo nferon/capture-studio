@@ -1,3 +1,11 @@
+﻿## 0.18.3 — ChatGPT et applications de partage personnalisées
+
+- ChatGPT ajouté aux favoris rapides, avec son logo. Ouverture de l’application installée ; repli sur chatgpt.com si elle est absente.
+- « Ajouter une application… » : recherche dans les applications installées ou choix d’un programme .exe / raccourci .lnk avec Parcourir le PC. Jusqu’à vingt raccourcis personnalisés, masquables et supprimables sans désinstaller les applications.
+- Menu adapté à plusieurs lignes avec défilement pour les nombreux favoris. Logos intégrés pour Discord, WhatsApp et ChatGPT ; icône Windows pour les autres destinations quand elle est disponible.
+- L’image est copiée, puis l’application s’ouvre : collage et envoi restent des actions de l’utilisateur. Aucun accès aux conversations ou contacts. Les chemins et identifiants d’applications restent dans les préférences locales.
+- Vérifications : détection locale de ChatGPT sans lancement, migration des anciens favoris, sauvegarde/relecture des applications personnalisées, masquage préservé, validation des destinations et aperçu avec données synthétiques.
+
 ﻿## 0.18.2 — cadre vidéo modifiable
 
 - Déplacer le cadre par son intérieur ; ajuster sa taille avec huit poignées sur les coins et les bords.

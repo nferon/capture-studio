@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.IO;
@@ -9,12 +9,13 @@ sealed class ShareAppTile:Button {
  readonly string app;
  readonly Image logo;
  bool hovered;
- public ShareAppTile(string name){
-  app=name;Text=name;AccessibleName=name+" — copier l’image et ouvrir l’application";
-  Size=new Size(142,142);Margin=new Padding(4);FlatStyle=FlatStyle.Flat;FlatAppearance.BorderSize=0;Cursor=Cursors.Hand;
+ public ShareAppTile(string name):this(name,null){}
+ public ShareAppTile(string name,Image icon){
+  app=name;logo=icon;Text=name;AccessibleName=name+" — copier l’image et ouvrir l’application";
+  Size=new Size(134,142);Margin=new Padding(4);FlatStyle=FlatStyle.Flat;FlatAppearance.BorderSize=0;Cursor=Cursors.Hand;
   SetStyle(ControlStyles.UserPaint|ControlStyles.AllPaintingInWmPaint|ControlStyles.OptimizedDoubleBuffer,true);
   using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("Brand."+name)){
-   if(stream!=null)using(var source=Image.FromStream(stream))logo=new Bitmap(source);
+   if(stream!=null&&logo==null)using(var source=Image.FromStream(stream))logo=new Bitmap(source);
   }
  }
  protected override void OnMouseEnter(EventArgs e){hovered=true;Invalidate();base.OnMouseEnter(e);}
@@ -31,9 +32,10 @@ sealed class ShareAppTile:Button {
    if(Focused)using(var pen=new Pen(StudioTheme.AccentText,2))g.DrawPath(pen,path);
   }
   int cx=(Width-64)/2;
-  using(var brush=new SolidBrush(app=="Discord"?Color.FromArgb(88,101,242):Color.FromArgb(26,177,81)))g.FillEllipse(brush,cx,12,64,64);
+  using(var brush=new SolidBrush(app=="Discord"?Color.FromArgb(88,101,242):app=="WhatsApp"?Color.FromArgb(26,177,81):Color.FromArgb(70,78,96)))g.FillEllipse(brush,cx,12,64,64);
+  if(logo==null)using(var font=new Font("Segoe UI",app=="ChatGPT"?12:20,FontStyle.Bold))TextRenderer.DrawText(g,app=="ChatGPT"?"GPT":app.Substring(0,1),font,new Rectangle(cx,12,64,64),Color.White,TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter);
   if(logo!=null){g.InterpolationMode=InterpolationMode.HighQualityBicubic;g.DrawImage(logo,new Rectangle(cx+12,24,40,40));}
-  using(var font=new Font("Segoe UI",10,FontStyle.Bold))TextRenderer.DrawText(g,app,font,new Rectangle(2,87,Width-4,24),StudioTheme.Text,TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter);
+  using(var font=new Font("Segoe UI",10,FontStyle.Bold))TextRenderer.DrawText(g,app,font,new Rectangle(2,87,Width-4,24),StudioTheme.Text,TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter|TextFormatFlags.SingleLine|TextFormatFlags.EndEllipsis);
   using(var font=new Font("Segoe UI",8.5f))TextRenderer.DrawText(g,"Copier et ouvrir",font,new Rectangle(2,112,Width-4,20),StudioTheme.Secondary,TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter);
  }
  protected override void Dispose(bool disposing){if(disposing&&logo!=null)logo.Dispose();base.Dispose(disposing);}
@@ -41,19 +43,16 @@ sealed class ShareAppTile:Button {
 
 public partial class Studio {
  Control CreateSharePanel(Action close){
-  var panel=new Panel(){Size=new Size(340,310),BackColor=StudioTheme.Surface,Padding=new Padding(16)};
-  panel.Controls.Add(new Label(){Text="Partager l’image",Font=new Font("Segoe UI",12,FontStyle.Bold),ForeColor=StudioTheme.Text,Location=new Point(18,14),Size=new Size(300,28)});
-  panel.Controls.Add(new Label(){Text="Copiez, choisissez une conversation, puis Ctrl+V.",Font=new Font("Segoe UI",9),ForeColor=StudioTheme.Secondary,Location=new Point(18,46),Size=new Size(304,38)});
-  var row=new FlowLayoutPanel(){Location=new Point(16,84),Size=new Size(308,150),BackColor=StudioTheme.Surface,WrapContents=false};panel.Controls.Add(row);
-  var favorites=CaptureHost.preferences.ShareFavorites??new string[0];
-  foreach(string name in new[]{"Discord","WhatsApp"})if(Array.IndexOf(favorites,name)>=0){
-   string target=name;var tile=new ShareAppTile(target);row.Controls.Add(tile);
-   tips.SetToolTip(tile,"Copier l’image et ouvrir "+target+". Choisissez ensuite une conversation et collez avec Ctrl+V.");
-   tile.Click+=delegate{close();CopyForFavorite(target);};
-  }
-  if(row.Controls.Count==0)row.Controls.Add(new Label(){Text="Ajoutez Discord ou WhatsApp dans vos favoris.",ForeColor=StudioTheme.Secondary,Size=new Size(295,70),Padding=new Padding(6,22,0,0)});
-  var windows=ModernButton(panel,"Partager avec Windows…","",delegate{close();ShareWithWindows();},300,false);windows.Location=new Point(18,238);windows.Height=36;
-  var manage=new LinkLabel(){Text="Choisir les favoris",AutoSize=true,LinkColor=StudioTheme.AccentText,ActiveLinkColor=StudioTheme.AccentText,Location=new Point(20,283)};panel.Controls.Add(manage);manage.LinkClicked+=delegate{close();ChooseShareFavorites();};
+  var favorites=CaptureHost.preferences.ShareFavorites??new string[0];var destinations=new System.Collections.Generic.List<ShareDestination>();foreach(var app in ShareDestinations())if(Array.IndexOf(favorites,app.Id)>=0)destinations.Add(app);
+  int height=Math.Min(300,Math.Max(150,((destinations.Count+2)/3)*150));
+  var panel=new Panel(){Size=new Size(486,height+160),BackColor=StudioTheme.Surface,Padding=new Padding(16)};
+  panel.Controls.Add(new Label(){Text="Partager l’image",Font=new Font("Segoe UI",12,FontStyle.Bold),ForeColor=StudioTheme.Text,Location=new Point(18,14),Size=new Size(450,28)});
+  panel.Controls.Add(new Label(){Text="Copier et ouvrir, puis coller avec Ctrl+V. Vous choisissez l’envoi.",Font=new Font("Segoe UI",9),ForeColor=StudioTheme.Secondary,Location=new Point(18,46),Size=new Size(450,38)});
+  var row=new FlowLayoutPanel(){Location=new Point(16,84),Size=new Size(454,height),BackColor=StudioTheme.Surface,WrapContents=true,AutoScroll=true};panel.Controls.Add(row);
+  foreach(var app in destinations){var destination=app;Image icon=null;if(Array.IndexOf(BuiltInShareApps,app.Id)<0)icon=ShareApplications.IconFor(app);var tile=new ShareAppTile(app.Name,icon);row.Controls.Add(tile);tips.SetToolTip(tile,"Copier l’image et ouvrir "+app.Name+", puis Ctrl+V.");tile.Click+=delegate{close();CopyForDestination(destination);};}
+  if(row.Controls.Count==0)row.Controls.Add(new Label(){Text="Ajoutez vos applications avec Choisir les favoris.",ForeColor=StudioTheme.Secondary,Size=new Size(440,70),Padding=new Padding(6,22,0,0)});
+  var windows=ModernButton(panel,"Partager avec Windows…","",delegate{close();ShareWithWindows();},450,false);windows.Location=new Point(18,height+88);windows.Height=36;
+  var manage=new LinkLabel(){Text="Choisir les favoris / Ajouter une application",AutoSize=true,LinkColor=StudioTheme.AccentText,ActiveLinkColor=StudioTheme.AccentText,Location=new Point(20,height+132)};panel.Controls.Add(manage);manage.LinkClicked+=delegate{close();ChooseShareFavorites();};
   return panel;
  }
  Form CreateOcrDialog(string text){

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.IO;
@@ -28,21 +28,7 @@ public partial class Studio {
   tips.SetToolTip(shareAction,"Partager l’image annotée avec une application compatible, ou la copier");
   FormClosed+=delegate{if(shareManager!=null){shareManager.DataRequested-=OnShareDataRequested;shareManager=null;}shareFile=null;};
  }
- void ChooseShareFavorites(){
-  using(var dialog=new Form(){Icon=Icon,Text="Favoris de partage",ClientSize=new Size(430,245),StartPosition=FormStartPosition.CenterParent,FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,MinimizeBox=false,ShowInTaskbar=false,Font=Font}){
-   var hint=new Label(){Text="Copier votre image puis ouvrir l’application.\nChoisissez ensuite la conversation et collez avec Ctrl+V.",Location=new Point(20,16),Size=new Size(390,55)};dialog.Controls.Add(hint);
-   var discord=new CheckBox(){Text="Discord",Checked=Array.IndexOf(CaptureHost.preferences.ShareFavorites??new string[0],"Discord")>=0,Location=new Point(20,82),AutoSize=true};dialog.Controls.Add(discord);
-   var whatsapp=new CheckBox(){Text="WhatsApp",Checked=Array.IndexOf(CaptureHost.preferences.ShareFavorites??new string[0],"WhatsApp")>=0,Location=new Point(20,120),AutoSize=true};dialog.Controls.Add(whatsapp);
-   var save=new Button(){Text="Enregistrer",Location=new Point(175,190),Size=new Size(110,32),DialogResult=DialogResult.OK};var cancel=new Button(){Text="Annuler",Location=new Point(295,190),Size=new Size(110,32),DialogResult=DialogResult.Cancel};dialog.Controls.Add(save);dialog.Controls.Add(cancel);dialog.AcceptButton=save;dialog.CancelButton=cancel;
-   if(dialog.ShowDialog(this)==DialogResult.OK){var chosen=new System.Collections.Generic.List<string>();if(discord.Checked)chosen.Add("Discord");if(whatsapp.Checked)chosen.Add("WhatsApp");CaptureHost.preferences.ShareFavorites=chosen.ToArray();CaptureHost.SavePreferences();}
-  }
- }
- void CopyForFavorite(string app){
-  FinishInlineText(true);if(photo==null)return;
-  try{using(var bitmap=Render())System.Windows.Forms.Clipboard.SetImage(bitmap);}catch(Exception ex){MessageBox.Show(this,ex.Message,"Copie impossible");return;}
-  try{System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(app=="Discord"?"discord:":"whatsapp:"){UseShellExecute=true});status.Text="Image copiée — choisissez une conversation dans "+app+" puis Ctrl+V.";}
-  catch{status.Text="Image copiée. Ouvrez "+app+", choisissez la conversation puis Ctrl+V.";MessageBox.Show(this,"L’image est copiée. Ouvrez "+app+" manuellement, choisissez la conversation et collez avec Ctrl+V.","Ouvrir "+app);}
- }
+ void ChooseShareFavorites(){using(var dialog=CreateShareFavoritesDialog())dialog.ShowDialog(this);}
  // Keep the exported snapshot independent of further edits while the share sheet is open.
  string CreateShareSnapshot(){
   FinishInlineText(true);
@@ -89,5 +75,3 @@ public partial class Studio {
   };Resize+=delegate{arrange();};arrange();
  }
 }
-
-

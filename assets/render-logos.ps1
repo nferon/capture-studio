@@ -1,5 +1,5 @@
-Add-Type -AssemblyName PresentationCore,WindowsBase
-foreach($brand in @('discord','whatsapp')){
+﻿Add-Type -AssemblyName PresentationCore,WindowsBase
+foreach($brand in @('discord','whatsapp','chatgpt')){
  [xml]$svg=Get-Content -LiteralPath (Join-Path $PSScriptRoot ($brand+'.svg')) -Raw
  $geometry=[Windows.Media.Geometry]::Parse([string]$svg.svg.path.d)
  $visual=New-Object Windows.Media.DrawingVisual
