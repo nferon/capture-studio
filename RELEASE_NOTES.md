@@ -1,3 +1,13 @@
+﻿## 0.18.2 — cadre vidéo modifiable
+
+- Déplacer le cadre par son intérieur ; ajuster sa taille avec huit poignées sur les coins et les bords.
+- Un simple clic à l’extérieur conserve la sélection. Glisser à l’extérieur ou choisir « Retracer » permet de créer un autre cadre.
+- Flèches du clavier : déplacement de 1 pixel ; Maj+flèches : 10 pixels.
+- Le dernier cadrage confirmé de chaque fenêtre est repris à la réouverture pendant la session, y compris après fermeture du panneau vidéo. Les dimensions sont ajustées à l’image si la fenêtre a rétréci ; confirmation toujours nécessaire.
+- Même édition pour la zone fixe de l’écran. Annuler préserve le dernier cadrage confirmé.
+- Mémorisation uniquement en mémoire : coordonnées et identifiant de fenêtre, sans nouvelle capture conservée sur disque ni transmission.
+- Tests synthétiques : huit poignées, déplacement borné, clic extérieur, nouveau cadre, clavier, rappel et adaptation aux dimensions, aperçu du dialogue et tests vidéo existants.
+
 ﻿## 0.18.1 — cadrage explicite et panneau vidéo simplifié
 
 - Remplacement de la détection automatique du contenu de Chrome par un cadrage visuel : sélectionner une fenêtre, tracer la partie à conserver et vérifier son aperçu. Fonctionne aussi pour les autres applications.
