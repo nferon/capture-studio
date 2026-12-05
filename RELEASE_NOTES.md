@@ -1,3 +1,8 @@
+## 0.21.1 — outils visibles dans la fenêtre compacte
+
+- Inclut la nouvelle interface 0.21.0 décrite ci-dessous.
+- Colonne d’annotation resserrée pour conserver les neuf outils visibles à 1050 × 720, avec les onglets et le bouton Paramètres. Le défaut de débordement de Flou local a été reproduit avant correction.
+- Le test de disposition exerce maintenant la vraie interface avec ses onglets, en clair et sombre, et vérifie que les commandes restent dans la zone visible. Aucun changement de traitement des images ni des données conservées.
 ## 0.21.0 — documents par onglets et interface harmonisée
 
 - Images, séries et préparation vidéo dans des onglets, avec conservation du travail au changement de document. Ctrl+N ouvre un onglet ; Ctrl+W le ferme. Un onglet d’image peut être détaché par son menu contextuel pour travailler sur un second écran.

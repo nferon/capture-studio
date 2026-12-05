@@ -4,7 +4,7 @@ Outil Windows de capture et d'annotation pour préparer des tutoriels : capture 
 
 ## Installer
 
-Télécharger **CaptureStudio-Setup-0.21.0.exe** depuis [la dernière version](https://github.com/nferon/capture-studio/releases/latest). L’installateur demande à l’application de sauvegarder ses projets puis de quitter proprement. Annuler une sauvegarde annule l’installation. Les versions antérieures à 0.15.1 doivent être quittées manuellement via l’icône près de l’horloge une dernière fois.
+Télécharger **CaptureStudio-Setup-0.21.1.exe** depuis [la dernière version](https://github.com/nferon/capture-studio/releases/latest). L’installateur demande à l’application de sauvegarder ses projets puis de quitter proprement. Annuler une sauvegarde annule l’installation. Les versions antérieures à 0.15.1 doivent être quittées manuellement via l’icône près de l’horloge une dernière fois.
 
 L'installation se fait pour l'utilisateur courant dans `%LOCALAPPDATA%\Programs\CaptureStudio`, sans droits administrateur. Un raccourci est créé dans le menu Démarrer. Les réglages et brouillons sont conservés séparément dans `%LOCALAPPDATA%\CaptureStudio`. Les fichiers `.capture` enregistrés par l'utilisateur ne sont pas déplacés.
 
@@ -114,7 +114,7 @@ La recherche automatique de mises à jour se fait à chaque démarrage si l’op
 
 Méthode retenue, sans installation de skill : [TDD de Matt Pocock](https://github.com/mattpocock/skills/blob/main/skills/engineering/tdd/SKILL.md) pour reproduire l’échec avant correction et contrôler les sorties ; [Ponytail](https://github.com/DietrichGebert/ponytail) pour corriger la lecture de la loupe sans réécrire la capture ; [Impeccable](https://github.com/pbakaus/impeccable) pour clarifier la différence entre zoom de vue et grossissement, en conservant les conventions WinForms existantes.
 
-## Interface 0.21.0
+## Interface 0.21.1
 
 Les documents, séries et préparations vidéo s’ouvrent dans des onglets. Changer d’onglet conserve les images, annotations et historiques. Le menu contextuel d’un onglet d’image permet de le détacher pour un second écran. La fermeture d’un document modifié demande confirmation ; quitter ferme toutes les fenêtres après ces confirmations.
 
