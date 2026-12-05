@@ -72,6 +72,7 @@ public partial class Studio {
   finally{checkingUpdates=false;}
  }
  protected virtual bool PrepareUpdateRestart(){
+  if(CaptureHost.captureSeries!=null&&!CaptureHost.captureSeries.IsDisposed){MessageBox.Show(this,"Assemblez ou fermez la série de captures avant la mise à jour.","Série de captures");return false;}
   if(VideoBusy){MessageBox.Show(this,"Fermez la fenêtre vidéo après avoir arrêté l’enregistrement avant la mise à jour.","Vidéo en cours");return false;}
   if(CaptureWindows().Any(w=>w.adjustmentsOpen)){MessageBox.Show(this,"Appliquez ou annulez le redressement en cours avant la mise à jour.","Mises à jour");return false;}
   if(CaptureHost.capturing||CaptureHost.ocrBusy){MessageBox.Show(this,"Attendez la fin de la capture ou de l’OCR avant d’installer la mise à jour.","Mises à jour");return false;}

@@ -34,8 +34,9 @@ public partial class Studio {
   KeyUp+=delegate(object sender,KeyEventArgs e){if(e.KeyCode==Keys.Space){spaceHeld=false;if(panning&&panButton==MouseButtons.Left)EndPan();if(!panning)canvas.Cursor=Cursors.Default;}};
   Deactivate+=delegate{spaceHeld=false;if(panning)EndPan();};
  }
- void QuitApplication(){if(VideoBusy){CaptureHost.videoDialog.Show();CaptureHost.videoDialog.Activate();MessageBox.Show(this,"Arrêtez la vidéo puis fermez sa fenêtre avant de quitter.","Vidéo en cours");return;}if(captureHost!=null){Close();return;}var windows=CaptureWindows();foreach(var window in windows){window.FinishInlineText(true);if(!window.ConfirmDiscard())return;}closingCaptureWindows=true;foreach(var window in windows)if(window!=this){window.explicitQuit=true;window.Close();}explicitQuit=true;Close();if(!IsDisposed)explicitQuit=false;closingCaptureWindows=false;}
+ void QuitApplication(){if(VideoBusy){CaptureHost.videoDialog.Show();CaptureHost.videoDialog.Activate();MessageBox.Show(this,"Arrêtez la vidéo puis fermez sa fenêtre avant de quitter.","Vidéo en cours");return;}if(captureHost!=null){Close();return;}if(!CloseSeriesBeforeExit())return;var windows=CaptureWindows();foreach(var window in windows){window.FinishInlineText(true);if(!window.ConfirmDiscard())return;}closingCaptureWindows=true;foreach(var window in windows)if(window!=this){window.explicitQuit=true;window.Close();}explicitQuit=true;Close();if(!IsDisposed)explicitQuit=false;closingCaptureWindows=false;}
  void HandleWindowClosing(FormClosingEventArgs e){
+  if(captureHost==null&&captureSeries!=null&&!captureSeries.IsDisposed){e.Cancel=true;captureSeries.Show();captureSeries.Activate();return;}
   if(VideoBusy){e.Cancel=true;CaptureHost.videoDialog.Show();CaptureHost.videoDialog.Activate();return;}
   SaveWindowPlacement();
   if(closingCaptureWindows)return;

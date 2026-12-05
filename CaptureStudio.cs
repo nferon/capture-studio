@@ -38,7 +38,7 @@ public partial class Studio:Form {
  void SetPhoto(Bitmap b){if(photo!=null)photo.Dispose();photo=b;cachedSource=null;ResetFeatures();marks.Clear();selected=null;undo.Clear();redo.Clear();projectPath=null;dirty=false;UpdateAdaptivePalette();RefreshSelection();canvas.Invalidate();}
  void Import(){if(!ConfirmDiscard())return;using(var d=new OpenFileDialog(){Filter="Images|*.png;*.jpg;*.jpeg;*.bmp"})if(d.ShowDialog()==DialogResult.OK)using(var image=Image.FromFile(d.FileName))SetPhoto(new Bitmap(image));}
  async void TakeCapture(){
- if(capturing||CaptureHost.capturing)return;bool separate=CaptureHost.preferences.MultipleWindows&&photo!=null;if(!separate&&!ConfirmDiscard())return;capturing=true;CaptureHost.capturing=true;int mode=captureMode.SelectedIndex;int seconds=(int)delay.Value;var hidden=PrepareCaptureWindows(mode);
+ if(capturing||CaptureHost.capturing)return;var seriesForCapture=SeriesActive?CaptureHost.captureSeries:null;bool separate=CaptureHost.preferences.MultipleWindows&&photo!=null;if(seriesForCapture==null&&!separate&&!ConfirmDiscard())return;capturing=true;CaptureHost.capturing=true;if(seriesForCapture!=null)seriesForCapture.BeginCapture();int mode=captureMode.SelectedIndex;int seconds=(int)delay.Value;var hidden=PrepareCaptureWindows(mode);
  try{
  await System.Threading.Tasks.Task.Delay(250);
  if(mode==1){
@@ -50,13 +50,13 @@ public partial class Studio:Form {
  await WaitCaptureDelayAsync(seconds);await System.Threading.Tasks.Task.Delay(300);
  var full=WindowCapture.BoundsFor(target.Handle);var visible=WindowCapture.ScreenBounds(full,SystemInformation.VirtualScreen);
  using(var captured=new Bitmap(visible.Width,visible.Height)){using(var g=Graphics.FromImage(captured))g.CopyFromScreen(visible.Location,Point.Empty,visible.Size);AcceptCapture(new Bitmap(captured),separate);}
- var resultWindow=lastCaptureWindow??this;resultWindow.status.Text="Fenêtre capturée : "+resultWindow.photo.Width+" × "+resultWindow.photo.Height+" pixels"+(full!=visible?" — partie visible uniquement (fenêtre hors écran).":" — "+target.Title);
+ if(seriesForCapture==null){var resultWindow=lastCaptureWindow??this;resultWindow.status.Text="Fenêtre capturée : "+resultWindow.photo.Width+" × "+resultWindow.photo.Height+" pixels"+(full!=visible?" — partie visible uniquement (fenêtre hors écran).":" — "+target.Title);}
  }else{
  await WaitCaptureDelayAsync(seconds);var bounds=SystemInformation.VirtualScreen;
  using(var all=new Bitmap(bounds.Width,bounds.Height)){using(var g=Graphics.FromImage(all))g.CopyFromScreen(bounds.Location,Point.Empty,bounds.Size);
  if(mode==2)AcceptCapture(new Bitmap(all),separate);else using(var picker=new RegionPicker(all,bounds)){if(picker.ShowDialog()==DialogResult.OK)AcceptCapture(all.Clone(picker.Selection,PixelFormat.Format32bppArgb),separate);}}
  }
- }catch(OperationCanceledException){}catch(Exception ex){MessageBox.Show(ex.Message,"Capture Studio");}finally{capturing=false;CaptureHost.capturing=false;RestoreCaptureWindows(hidden);if(!IsDisposed){Show();if(lastCaptureWindow!=null&&!lastCaptureWindow.IsDisposed){lastCaptureWindow.Activate();lastCaptureWindow=null;}else Activate();}}
+ }catch(OperationCanceledException){}catch(Exception ex){MessageBox.Show(ex.Message,"Capture Studio");}finally{capturing=false;CaptureHost.capturing=false;RestoreCaptureWindows(hidden);if(!IsDisposed){Show();if(lastCaptureWindow!=null&&!lastCaptureWindow.IsDisposed){lastCaptureWindow.Activate();lastCaptureWindow=null;}else Activate();}if(seriesForCapture!=null&&!seriesForCapture.IsDisposed)seriesForCapture.CaptureFinished();}
  }
  void SaveProject(){if(photo==null)return;using(var d=new SaveFileDialog(){Filter="Projet Capture Studio|*.capture",FileName=projectPath??"Mon tutoriel.capture"}){if(d.ShowDialog()!=DialogResult.OK)return;using(var ms=new MemoryStream()){photo.Save(ms,ImageFormat.Png);var data=json.Serialize(new Project(){Image=Convert.ToBase64String(ms.ToArray()),Marks=marks,CropX=crop.X,CropY=crop.Y,CropWidth=crop.Width,CropHeight=crop.Height,Blur=blurAmount});File.WriteAllText(d.FileName,data);projectPath=d.FileName;RememberProject(projectPath);dirty=false;status.Text="Projet enregistré — tous les éléments restent modifiables.";}}}
  void OpenProject(){FinishInlineText(true);using(var d=new OpenFileDialog(){Title="Ouvrir une image ou un projet",Filter="Images et projets|*.png;*.jpg;*.jpeg;*.bmp;*.capture|Images PNG|*.png|Projet Capture Studio|*.capture|Autres images|*.jpg;*.jpeg;*.bmp"})if(d.ShowDialog(this)==DialogResult.OK)try{OpenExternalFile(d.FileName);}catch(Exception ex){MessageBox.Show(this,ex.Message,"Ouverture impossible");}}

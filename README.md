@@ -93,3 +93,11 @@ L’essai est sans son, limité à dix minutes, vingt images/s maximum et 1920 p
 Dans **Partager → Choisir les favoris / Ajouter une application**, cocher ChatGPT ou choisir **Ajouter une application…**. Rechercher une application installée ou utiliser **Parcourir le PC…** pour un programme .exe ou un raccourci .lnk. Enregistrer pour retrouver ces destinations dans le menu. « Retirer ce raccourci » enlève uniquement le favori de Capture Studio, sans désinstaller l’application.
 
 L’image est copiée dans le presse-papiers, puis l’application est ouverte : coller avec Ctrl+V et choisir soi-même la conversation et l’envoi. ChatGPT utilise l’application installée portant ce nom ; si elle n’est pas trouvée, le site chatgpt.com est ouvert. Aucun contenu n’est inséré dans le lien ni envoyé automatiquement. Les noms et chemins des applications choisies sont conservés uniquement dans les préférences locales.
+
+## Série de captures
+
+Cliquer sur **Série de captures** dans la colonne de gauche ou le menu Fichier. Choisir **Fenêtre** ou **Zone libre**, régler le délai si besoin, puis **Ajouter une capture** autant de fois que nécessaire. Chaque prise est ajoutée à la liste sans remplacer l’image déjà ouverte. **Pause** masque le panneau et suspend la collecte ; cliquer sur **Série de captures** pour reprendre.
+
+Les flèches changent l’ordre, **Retirer** supprime une capture de la série. Choisir un assemblage vertical ou côte à côte et l’espacement, puis **Assembler**. Le résultat s’ouvre dans un nouvel éditeur pour l’annoter, le copier, l’exporter ou enregistrer un projet. Les captures sont fusionnées dans cette image ; l’ordre n’est plus modifiable après assemblage.
+
+La série est conservée en mémoire uniquement pendant la session : l’assembler avant de quitter pour la conserver. Le nombre de prises n’est pas fixé ; les limites de mémoire et de dimensions peuvent demander de réduire la série. Aucune capture intermédiaire n’est envoyée ou enregistrée en plus sur disque.

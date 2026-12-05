@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
@@ -29,6 +29,7 @@ public partial class Studio {
  List<Studio> HideCaptureWindows(){var windows=CaptureWindows().Where(w=>w.Visible).ToList();foreach(var window in windows)window.Hide();return windows;}
  void RestoreCaptureWindows(List<Studio> windows){foreach(var window in windows)if(!window.IsDisposed)window.Show();}
  void AcceptCapture(Bitmap image,bool separate){
+  if(SeriesActive){CaptureHost.captureSeries.AddCapture(image);status.Text="Capture ajoutée à la série : "+CaptureHost.captureSeries.CaptureCount+" éléments.";return;}
   if(!separate){SetPhoto(image);return;}
   Studio window=null;try{window=CreateCaptureWindow();window.SetPhoto(image);window.Show();window.status.Text="Nouvelle capture — les autres fenêtres sont conservées.";lastCaptureWindow=window;}
   catch{if(window!=null)window.Dispose();else image.Dispose();throw;}

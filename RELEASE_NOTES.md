@@ -1,3 +1,13 @@
+﻿## 0.19.0 — série de captures à assembler
+
+- « Série de captures » dans la colonne de gauche et le menu Fichier. Ajouter des captures successives avec les modes Fenêtre, Zone libre ou Tous les écrans et le retardateur existant, sans remplacer le projet courant.
+- Chaque prise revient au panneau de série ; annuler une prise conserve les captures précédentes. Pause masque le panneau et suspend l’ajout automatique : cliquer sur Série de captures pour reprendre.
+- Miniatures, déplacement haut/bas, retrait, aperçu de l’image finale, assemblage vertical ou côte à côte et espacement de 0 à 100 pixels. Images centrées sur fond blanc, sans agrandissement ni réduction des sources dans le résultat final.
+- Assembler ouvre une nouvelle fenêtre d’édition normale : annotations, copie, export PNG et sauvegarde de projet .capture disponibles. Les captures y sont intégrées à une seule image ; elles ne restent pas réorganisables après assemblage.
+- Pas de plafond fixe en nombre de captures. Protections mémoire et dimensions : sources limitées à 80 millions de pixels cumulés et résultat à 48 millions, avec 32760 pixels maximum par côté. En cas de dépassement, les captures restent dans la liste pour être réorganisées ou retirées.
+- Les captures intermédiaires restent uniquement en mémoire pendant la session. Fermeture avec confirmation ; quitter et mettre à jour exigent de terminer ou fermer la série. L’image finale utilise les mécanismes de projet/brouillon existants. Aucun envoi ni sauvegarde intermédiaire supplémentaire.
+- Tests avec images synthétiques : ordre, dimensions, marges et couleurs, retrait, limite sans perte, ajout sans remplacer l’image ouverte, retour après annulation, assemblage final et aperçu.
+
 ﻿## 0.18.3 — ChatGPT et applications de partage personnalisées
 
 - ChatGPT ajouté aux favoris rapides, avec son logo. Ouverture de l’application installée ; repli sur chatgpt.com si elle est absente.
