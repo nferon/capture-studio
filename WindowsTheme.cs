@@ -26,7 +26,7 @@ public partial class Studio {
  }
  void ThemeControl(Control control){
   if(!themeOriginalBack.ContainsKey(control)){themeOriginalBack[control]=control.BackColor;themeOriginalFore[control]=control.ForeColor;}Color original=themeOriginalBack[control];bool swatch=control is StudioButton&&control.Text.Length==0;
-  if(!swatch){if(original.ToArgb()==Color.White.ToArgb())control.BackColor=StudioTheme.Surface;else if(original.ToArgb()==Color.FromArgb(244,245,249).ToArgb())control.BackColor=StudioTheme.Background;else if(original.ToArgb()==Color.FromArgb(239,241,246).ToArgb())control.BackColor=StudioTheme.Canvas;
+  if(!swatch){if(original.ToArgb()==Color.White.ToArgb()||original.ToArgb()==Color.FromArgb(39,42,53).ToArgb())control.BackColor=StudioTheme.Surface;else if(original.ToArgb()==Color.FromArgb(244,245,249).ToArgb()||original.ToArgb()==Color.FromArgb(27,30,39).ToArgb())control.BackColor=StudioTheme.Background;else if(original.ToArgb()==Color.FromArgb(239,241,246).ToArgb()||original.ToArgb()==Color.FromArgb(21,24,32).ToArgb())control.BackColor=StudioTheme.Canvas;
    control.ForeColor=control.Font.Bold?StudioTheme.Text:StudioTheme.Secondary;
    if(control is ComboBox||control is TextBoxBase){control.BackColor=StudioTheme.Surface;control.ForeColor=StudioTheme.Text;}
   }

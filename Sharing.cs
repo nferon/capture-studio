@@ -64,14 +64,6 @@ public partial class Studio {
   try{FillSharePackage(args.Request.Data,shareFile);}catch{args.Request.FailWithDisplayText("L’image n’est plus disponible. Relancez le partage depuis Capture Studio.");}
  }
  void ConfigureFileToolbarLayout(TableLayoutPanel root,TableLayoutPanel header,FlowLayoutPanel captureBar,FlowLayoutPanel files){
-  header.RowCount=2;header.RowStyles.Add(new RowStyle(SizeType.Absolute,56));header.RowStyles.Add(new RowStyle(SizeType.Absolute,0));
-  Action arrange=delegate{
-   bool compact=ClientSize.Width<1200;header.SuspendLayout();
-   header.ColumnStyles[1].Width=compact?0:524;
-   if(compact){header.SetCellPosition(files,new TableLayoutPanelCellPosition(0,1));header.SetColumnSpan(files,2);header.SetColumnSpan(captureBar,2);}
-   else{header.SetColumnSpan(captureBar,1);header.SetColumnSpan(files,1);header.SetCellPosition(files,new TableLayoutPanelCellPosition(1,0));}
-   header.RowStyles[1].Height=compact?52:0;root.RowStyles[0].Height=compact?128:76;
-   header.ResumeLayout(true);
-  };Resize+=delegate{arrange();};arrange();
+  header.RowCount=2;header.RowStyles.Clear();header.RowStyles.Add(new RowStyle(SizeType.Absolute,54));header.RowStyles.Add(new RowStyle(SizeType.Absolute,48));header.ColumnStyles[1].Width=430;root.RowStyles[0].Height=124;
  }
 }

@@ -113,3 +113,9 @@ Le test distingue **zoom de la vue** et **DPI Windows réel**. Le paramètre scr
 La recherche automatique de mises à jour se fait à chaque démarrage si l’option correspondante est cochée. Une version disponible affiche une proposition non bloquante ou une notification près de l’horloge. Installer reste une action à confirmer. Sans nouveauté ou hors connexion, le démarrage reste silencieux.
 
 Méthode retenue, sans installation de skill : [TDD de Matt Pocock](https://github.com/mattpocock/skills/blob/main/skills/engineering/tdd/SKILL.md) pour reproduire l’échec avant correction et contrôler les sorties ; [Ponytail](https://github.com/DietrichGebert/ponytail) pour corriger la lecture de la loupe sans réécrire la capture ; [Impeccable](https://github.com/pbakaus/impeccable) pour clarifier la différence entre zoom de vue et grossissement, en conservant les conventions WinForms existantes.
+
+## Essai de disposition 0.20.0
+
+La version portable de test regroupe **Fichier, Capturer, Série et Vidéo en haut**, conserve les actions de partage à droite, et place les commandes de retouche sur une seconde ligne toujours visible. La colonne gauche contient uniquement les annotations. Les réglages de la sélection passent en premier à droite.
+
+Cette disposition est préparée pour validation dans une archive **CaptureStudio-Test-0.20.0**, avec réglages et brouillons séparés de la version installée et sans recherche automatique de mises à jour. Fermer une ancienne version de test avant de l’ouvrir.

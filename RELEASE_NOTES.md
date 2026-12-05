@@ -1,3 +1,13 @@
+﻿## 0.20.0 — essai portable du rangement des commandes
+
+- Fichier, Capturer, Série et Vidéo regroupés en haut ; Ouvrir, nouvelle fenêtre, Copier, Exporter et Partager à droite.
+- Source et retardateur sur la seconde ligne, puis Recadrer, Redresser, Annuler, Rétablir et Vider l’image, sans défilement dans la colonne de gauche.
+- Colonne de gauche réservée aux neuf outils d’annotation, avec libellés complets.
+- Réglages de l’élément sélectionné prioritaires à droite : grossissement, diamètre et position de la loupe avant les couleurs. Palette générale et effets de fond restent repliés après les réglages.
+- Correction des boutons qui conservaient un fond sombre après création d’une fenêtre claire ou changement d’outil.
+- Vérifications sur rendus synthétiques clair/sombre et fenêtres de 1050/1280 px, commandes non coupées, recadrage fonctionnel, historique actualisé, suite de tests existants et OCR. DPI Windows local : 125 % ; validation réelle à 150 % toujours à compléter.
+- Version de test indépendante, sans installateur ni publication automatique. Aucune modification du traitement des captures, des flous ou des exports.
+
 ﻿## 0.19.1 — protection du flou dans les loupes et mises à jour au démarrage
 
 - Correction d’un défaut reproduit par une mire synthétique : la loupe pouvait relire des pixels nets de l’image originale malgré un flou local ou un masque. Elle utilise désormais une source avec ces protections appliquées. Elle ne repeint plus les zones protégées sous son cercle, quel que soit l’ordre des annotations. Le correctif passe par le rendu partagé entre éditeur, PNG, partage et presse-papiers.

@@ -25,7 +25,7 @@ public partial class Studio {
   menu.Items.Add("Mettre au premier plan",null,delegate{if(selected!=null){Checkpoint();marks.Remove(selected);marks.Add(selected);canvas.Invalidate();}});menu.Items.Add("Mettre à l’arrière-plan",null,delegate{if(selected!=null){Checkpoint();marks.Remove(selected);marks.Insert(0,selected);canvas.Invalidate();}});menu.Items.Add("Supprimer la sélection",null,delegate{Delete();});
   menu.Opening+=delegate{menu.Items[0].Enabled=selected!=null&&selected.Kind=="Texte";};elementActions=Add(inspector,"Actions de l’élément ▾",delegate{});elementActions.Click+=delegate{if(selected!=null)menu.Show(elementActions,new Point(0,elementActions.Height));};canvas.ContextMenuStrip=menu;
  }
- void InitializeFeatures(Control tools,FlowLayoutPanel inspector,Control files){
+ void InitializeFeatures(Control tools,FlowLayoutPanel inspector,Control fileHost){
   linkBox.Margin=new Padding(0,8,0,8);inspector.Controls.Add(linkBox);inspector.Controls.SetChildIndex(linkBox,inspector.Controls.GetChildIndex(zoomRow)+1);
   linkBox.CheckedChanged+=delegate{if(!syncing&&selected!=null&&selected.Kind=="Loupe"){Checkpoint();selected.Link=linkBox.Checked;canvas.Invalidate();}};
   lensHere=Add(inspector,"Poser la loupe sur sa cible",delegate{if(selected!=null&&selected.Kind=="Loupe"){Checkpoint();selected.X=selected.SX;selected.Y=selected.SY;selected.Link=false;selected.InPlace=true;RefreshSelection();canvas.Invalidate();}});tips.SetToolTip(lensHere,"Superpose le cercle agrandi au détail d’origine, sans liaison.");inspector.Controls.SetChildIndex(lensHere,inspector.Controls.GetChildIndex(linkBox)+1);
@@ -43,7 +43,7 @@ public partial class Studio {
   InitializeWindowsMenu(menu);
   menu.Items.Add("Nouvelle fenêtre (Ctrl+N)",null,delegate{OpenNewWindow(new string[0]);});
   menu.Items.Add("Masquer près de l’horloge",null,delegate{CaptureHost.EnsureTray();Hide();});
-  var more=Add(files,"Fichier",delegate{});more.Width=76;more.Click+=delegate{menu.Show(more,new Point(0,more.Height));};tips.SetToolTip(more,"Fichiers, alignement, cadrage et raccourci Impr. écran");
+  var more=Add(fileHost,"Fichier",delegate{});more.Width=76;fileHost.Controls.SetChildIndex(more,1);more.Click+=delegate{menu.Show(more,new Point(0,more.Height));};tips.SetToolTip(more,"Fichiers, alignement, cadrage et raccourci Impr. écran");
   canvas.MouseUp+=delegate{if(cropDragging){cropDragging=false;status.Text="Ajustez les coins du cadre • Entrée pour recadrer • Échap pour annuler";}snapX=snapY=null;canvas.Invalidate();};
   FormClosed+=delegate{if(hotkeyActive)UnregisterHotKey(Handle,activeHotkeyId);if(tray!=null)tray.Dispose();ClearBlur();if(photo!=null)photo.Dispose();};
  }

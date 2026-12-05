@@ -1,0 +1,20 @@
+﻿using System;using System.Drawing;using System.Linq;using System.IO;using System.Reflection;using System.Collections;using System.Collections.Generic;using System.Windows.Forms;
+class VerifyUiLayout {
+ static BindingFlags flags=BindingFlags.Instance|BindingFlags.NonPublic;
+ static object Get(Studio s,string name){return typeof(Studio).GetField(name,flags).GetValue(s);}
+ static object Call(Studio s,string name,params object[] args){return typeof(Studio).GetMethod(name,flags).Invoke(s,args);}
+ static IEnumerable<Control> Descendants(Control root){foreach(Control child in root.Controls){yield return child;foreach(var nested in Descendants(child))yield return nested;}}
+ static void MustFit(Control c){if(!c.Visible||c.Parent==null)throw new Exception("Commande invisible : "+c.Text);var parent=c.Parent;if(c.Left<0||c.Top<0||c.Right>parent.ClientSize.Width||c.Bottom>parent.ClientSize.Height)throw new Exception("Commande coupée : "+c.Text);if(c is Button){var glyph=c.GetType().GetField("Glyph");int reserve=glyph!=null&&!String.IsNullOrEmpty((string)glyph.GetValue(c))?44:8;int width=TextRenderer.MeasureText(c.Text,c.Font,Size.Empty,TextFormatFlags.NoPadding|TextFormatFlags.SingleLine).Width;if(width>c.Width-reserve)throw new Exception("Libellé tronqué : "+c.Text);}}
+ [STAThread]static void Main(){WindowCapture.EnableDpi();Application.EnableVisualStyles();foreach(string theme in new[]{"Clair","Sombre","Clair"})using(var studio=new Studio()){
+  var prefs=(StudioPreferences)Get(studio,"preferences");prefs.Theme=theme;Call(studio,"SetPhoto",new Bitmap(700,450));var lens=new Mark(){Kind="Loupe",X=450,Y=225,SX=200,SY=200,Size=150,Zoom=3};((IList)Get(studio,"marks")).Add(lens);typeof(Studio).GetField("selected",flags).SetValue(studio,lens);((HashSet<Mark>)Get(studio,"selection")).Add(lens);Call(studio,"RefreshSelection");Call(studio,"ApplyWindowsTheme");studio.ShowInTaskbar=false;studio.Show();
+  foreach(int width in new[]{1280,1050}){studio.Size=new Size(width,720);Application.DoEvents();var controls=Descendants(studio).ToList();var capture=(Control)Get(studio,"captureAction");foreach(string label in new[]{"Fichier","Série","Vidéo"}){var button=controls.Single(c=>c is Button&&c.Text==label);MustFit(button);if(button.Parent!=capture.Parent)throw new Exception("Activités dispersées");}MustFit(capture);
+   foreach(string field in new[]{"cropImageAction","adjustImageAction","undoAction","redoAction","clearCaptureAction"})MustFit((Control)Get(studio,field));
+   foreach(var button in ((IList)Get(studio,"toolButtons")).Cast<Control>())MustFit(button);
+   ((ComboBox)Get(studio,"tool")).SelectedIndex=1;((ComboBox)Get(studio,"tool")).SelectedIndex=0;if(theme=="Sombre"&&((IList)Get(studio,"toolButtons")).Cast<Control>().Any(c=>c.BackColor.GetBrightness()>.5f))throw new Exception("Boutons clairs après changement d’outil en sombre");
+   var card=(Control)Get(studio,"propertyCard");if(card.Parent.Controls.GetChildIndex(card)!=0)throw new Exception("Réglages sélectionnés non prioritaires");var color=((Control)Get(studio,"colorButton")).BackColor;int luminance=(color.R+color.G+color.B)/3;if((theme=="Clair"&&luminance<200)||(theme=="Sombre"&&luminance>100))throw new Exception("Mélange clair/sombre");
+   if(width==1050){using(var image=new Bitmap(studio.Width,studio.Height)){studio.DrawToBitmap(image,new Rectangle(Point.Empty,studio.Size));image.Save(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"verification-rangement-"+theme.ToLowerInvariant()+".png"));}}
+  }
+  ((Button)Get(studio,"cropImageAction")).PerformClick();if(!(bool)Get(studio,"cropping"))throw new Exception("Recadrer ne répond plus");typeof(Studio).GetField("cropping",flags).SetValue(studio,false);
+  Call(studio,"Checkpoint");if(!((Control)Get(studio,"undoAction")).Enabled)throw new Exception("Annuler non actualisé");typeof(Studio).GetField("dirty",flags).SetValue(studio,false);studio.Close();
+ }Console.WriteLine("PASS: activités regroupées, commandes et textes non coupés à 1050/1280 px, outils visibles, réglages prioritaires, transitions clair/sombre et recadrage fonctionnel.");}
+}
