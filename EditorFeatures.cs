@@ -33,17 +33,7 @@ public partial class Studio {
   inspector.Controls.SetChildIndex(blurLabel,1);inspector.Controls.SetChildIndex(blurControl,2);
   blurControl.ValueChanged+=delegate{if(!syncing&&photo!=null){Checkpoint();blurAmount=(int)blurControl.Value;ClearBlur();canvas.Invalidate();}};
   tips.SetToolTip(blurControl,"Le fond est flouté ; les loupes et les zones nettes gardent leurs détails.");
-  var menu=new ContextMenuStrip();
-  menu.Items.Add("Série de captures…",null,delegate{OpenCaptureSeries();});menu.Items.Add("Importer une image…",null,delegate{Import();});menu.Items.Add("Ouvrir une image ou un projet… (Ctrl+O)",null,delegate{OpenProject();});menu.Items.Add("Enregistrer le projet… (Ctrl+S)",null,delegate{SaveProject();});menu.Items.Add("Exporter en PNG… (Ctrl+Maj+S / Alt+Maj+S)",null,delegate{Export();});menu.Items.Add("Redresser et améliorer l’image…",null,delegate{OpenImageAdjustments();});AddOcrMenu(menu);menu.Items.Add("Vider la capture",null,delegate{ClearCapture();});menu.Items.Add(new ToolStripSeparator());
-  menu.Items.Add("Rétablir le cadrage original",null,delegate{if(photo!=null){Checkpoint();crop=Rectangle.Empty;ResetViewport();canvas.Invalidate();}});
-  menu.Items.Add("Sélectionner toute l’image (Ctrl+A)",null,delegate{SelectImage();});menu.Items.Add("Sélectionner toutes les annotations",null,delegate{SelectAllMarks();});
-  var align=new ToolStripMenuItem("Aligner / répartir la sélection");
-  foreach(string name in new string[]{"À gauche","Au centre horizontal","À droite","En haut","Au centre vertical","En bas","Espacer horizontalement","Espacer verticalement"}){string command=name;align.DropDownItems.Add(name,null,delegate{AlignSelection(command);});}menu.Items.Add(align);
-  menu.Items.Add(new ToolStripSeparator());hotkeyMenu=new ToolStripMenuItem("Utiliser Impr. écran",null,delegate{ToggleHotkey();});
-  InitializeWindowsMenu(menu);
-  menu.Items.Add("Nouvelle fenêtre (Ctrl+N)",null,delegate{OpenNewWindow(new string[0]);});
-  menu.Items.Add("Masquer près de l’horloge",null,delegate{CaptureHost.EnsureTray();Hide();});
-  var more=Add(fileHost,"Fichier",delegate{});more.Width=76;fileHost.Controls.SetChildIndex(more,1);more.Click+=delegate{menu.Show(more,new Point(0,more.Height));};tips.SetToolTip(more,"Fichiers, alignement, cadrage et raccourci Impr. écran");
+  InitializeDocumentMenus(fileHost);
   canvas.MouseUp+=delegate{if(cropDragging){cropDragging=false;status.Text="Ajustez les coins du cadre • Entrée pour recadrer • Échap pour annuler";}snapX=snapY=null;canvas.Invalidate();};
   FormClosed+=delegate{if(hotkeyActive)UnregisterHotKey(Handle,activeHotkeyId);if(tray!=null)tray.Dispose();ClearBlur();if(photo!=null)photo.Dispose();};
  }

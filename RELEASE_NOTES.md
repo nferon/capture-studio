@@ -1,4 +1,13 @@
-﻿## 0.20.0 — essai portable du rangement des commandes
+## 0.21.0 — documents par onglets et interface harmonisée
+
+- Images, séries et préparation vidéo dans des onglets, avec conservation du travail au changement de document. Ctrl+N ouvre un onglet ; Ctrl+W le ferme. Un onglet d’image peut être détaché par son menu contextuel pour travailler sur un second écran.
+- Fichier recentré sur ouvrir/enregistrer/exporter/fermer. Sélection, alignement, OCR et remise à zéro dans Modifier. Commandes de retouche sur la seconde ligne ; annotations à gauche et réglages sélectionnés prioritaires à droite.
+- Gris neutres harmonisés en clair et sombre. Paramètres accessibles par la roue dentée en bas à gauche ou Ctrl+virgule : Apparence, Captures, Windows, Fichiers. Prévisualisation immédiate du thème sur les documents ouverts, avec retour au thème précédent en annulant.
+- Préparation vidéo intégrée à un onglet ; fenêtre principale réduite pendant la prise et petit contrôleur Pause/Arrêter séparé, placé hors de la source si possible, sinon réduit pour ne pas apparaître dans la vidéo. Les raccourcis vidéo restent actifs. Format MP4 sans son et limites existantes conservés.
+- Tests ajoutés : indépendance des documents et exports, annotations et historique conservés, série active/inactive, détachement du premier et des autres documents, fermeture du dernier onglet et de toute l’application, aperçu/annulation du thème, intégration et restauration du contrôleur vidéo. Suite existante et OCR vérifiés localement avec données synthétiques.
+- Aucun nouveau destinataire de données : rendu, OCR, séries, préférences et brouillons restent locaux. Recherche de versions GitHub sans images ni projets. Les fichiers distribués excluent les données personnelles et les fixtures de test.
+- DPI Windows local exercé : 120 dpi (125 %). La validation réelle à 144 dpi (150 %) reste à compléter.
+## 0.20.0 — essai portable du rangement des commandes
 
 - Fichier, Capturer, Série et Vidéo regroupés en haut ; Ouvrir, nouvelle fenêtre, Copier, Exporter et Partager à droite.
 - Source et retardateur sur la seconde ligne, puis Recadrer, Redresser, Annuler, Rétablir et Vider l’image, sans défilement dans la colonne de gauche.

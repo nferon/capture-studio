@@ -16,7 +16,7 @@ public partial class Studio {
  public static int RunWindowsApp(string[] args){
   bool first;using(var mutex=new Mutex(true,"Local\\"+InstanceName,out first)){
    if(!first){try{using(var client=new NamedPipeClientStream(".",InstanceName,PipeDirection.Out)){client.Connect(5000);using(var writer=new StreamWriter(client)){writer.WriteLine(new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(args));writer.Flush();}}return 0;}catch(Exception ex){MessageBox.Show("Capture Studio est déjà lancé, mais ne répond pas encore. Réessayez dans quelques secondes.\n"+ex.Message);return 1;}}
-   try{SetDesktopIdentity();WindowCapture.EnableDpi();Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);var form=new Studio();form.startupArguments=args;form.startInBackground=args.Contains("--background");form.suppressRecovery=args.Length>0;form.InitializePersistence(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),(TestBuild?"CaptureStudio-Test":"CaptureStudio")));form.InitializeWindowsSession();var handle=form.Handle;form.StartInstanceServer();Application.Run(form);return 0;}finally{mutex.ReleaseMutex();}
+   try{SetDesktopIdentity();WindowCapture.EnableDpi();Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);var form=new Studio();form.startupArguments=args;form.startInBackground=args.Contains("--background");form.suppressRecovery=args.Length>0;form.InitializePersistence(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),(TestBuild?"CaptureStudio-Test":"CaptureStudio")));form.InitializeWindowsSession();form.EnableDocumentTabs();var handle=form.Handle;form.StartInstanceServer();Application.Run(form);return 0;}finally{mutex.ReleaseMutex();}
   }
  }
  void StartInstanceServer(){
@@ -33,7 +33,7 @@ public partial class Studio {
  void HandleLaunch(string[] args,bool forwarded=false){
   if(forwarded)CheckStartupUpdate();
   if(forwarded&&(args.Length==0||args.Any(a=>!a.StartsWith("--",StringComparison.Ordinal)))){OpenNewWindow(args);return;}
-  if(args.Contains("--background"))return;Show();if(WindowState==FormWindowState.Minimized)WindowState=FormWindowState.Normal;WindowCapture.SetForegroundWindow(Handle);Activate();
+  if(args.Contains("--background"))return;if(captureHost!=null&&CaptureHost.documentTabs!=null){CaptureHost.ActivateDocument(this);}else Show();if(WindowState==FormWindowState.Minimized)WindowState=FormWindowState.Normal;WindowCapture.SetForegroundWindow(Handle);Activate();
   if(args.Contains("--resume-update")){RestoreUpdateSession();return;}
   string file=args.FirstOrDefault(a=>!a.StartsWith("--",StringComparison.Ordinal));if(file!=null){try{OpenExternalFile(file);}catch(Exception ex){MessageBox.Show(this,ex.Message,"Ouverture impossible");}return;}
   if(args.Contains("--capture-window")){captureMode.SelectedIndex=1;TakeCapture();}else if(args.Contains("--capture"))TakeCapture();

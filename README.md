@@ -1,10 +1,10 @@
-﻿# Capture Studio
+# Capture Studio
 
 Outil Windows de capture et d'annotation pour préparer des tutoriels : capture de zone, de fenêtre ou de l'écran, retardateur, flèches, numéros, texte, loupes circulaires, surlignage, masques et flou local.
 
 ## Installer
 
-Télécharger **CaptureStudio-Setup-0.16.0.exe** depuis [la dernière version](https://github.com/nferon/capture-studio/releases/latest). L’installateur demande à l’application de sauvegarder ses projets puis de quitter proprement. Annuler une sauvegarde annule l’installation. Les versions antérieures à 0.15.1 doivent être quittées manuellement via l’icône près de l’horloge une dernière fois.
+Télécharger **CaptureStudio-Setup-0.21.0.exe** depuis [la dernière version](https://github.com/nferon/capture-studio/releases/latest). L’installateur demande à l’application de sauvegarder ses projets puis de quitter proprement. Annuler une sauvegarde annule l’installation. Les versions antérieures à 0.15.1 doivent être quittées manuellement via l’icône près de l’horloge une dernière fois.
 
 L'installation se fait pour l'utilisateur courant dans `%LOCALAPPDATA%\Programs\CaptureStudio`, sans droits administrateur. Un raccourci est créé dans le menu Démarrer. Les réglages et brouillons sont conservés séparément dans `%LOCALAPPDATA%\CaptureStudio`. Les fichiers `.capture` enregistrés par l'utilisateur ne sont pas déplacés.
 
@@ -12,8 +12,8 @@ Windows 10/11 et .NET Framework 4.8 sont requis. L'OCR nécessite les composants
 
 ## Mises à jour
 
-- Fichier > Rechercher les mises à jour.
-- Vérification discrète au démarrage, au maximum une fois par jour ; désactivable dans Paramètres.
+- Paramètres (roue dentée en bas à gauche) > Apparence > Rechercher les mises à jour.
+- Vérification discrète à chaque démarrage ; désactivable dans Paramètres.
 - L'application vérifie les versions stables du dépôt `nferon/capture-studio`.
 - Après accord, l'installateur est téléchargé en HTTPS et son SHA-256 est comparé à l'empreinte fournie par l'API GitHub.
 - Les captures ouvertes non enregistrées doivent être sauvegardées en projets avant le redémarrage. Annuler une sauvegarde annule la procédure de mise à jour.
@@ -27,9 +27,9 @@ La vérification de téléchargement ne remplace pas une signature Authenticode.
 - **Ctrl+S** : enregistrer le projet modifiable.
 - **Alt+Maj+S** ou **Ctrl+Maj+S** : exporter un PNG. Un autre logiciel peut réserver l'une de ces combinaisons.
 - **Ctrl+A / Ctrl+C / Ctrl+V** : sélectionner l'image, copier le rendu, importer depuis le presse-papiers.
-- **+ / Ctrl+N** : nouvelle fenêtre indépendante. Un nouveau lancement ouvre aussi une nouvelle fenêtre.
+- **+ / Ctrl+N** : nouvel onglet. Un nouveau lancement ouvre aussi un onglet. **Ctrl+W** ferme le document ; le menu contextuel permet de le détacher dans une fenêtre séparée.
 - **Molette** : zoom ; **Espace + glisser** ou **clic molette maintenu** : déplacer la vue.
-- **Vider l'image** : remettre uniquement cet éditeur à vide.
+- **Modifier > Vider l’image** : remettre uniquement cet éditeur à vide.
 
 En mode Fenêtre, sélectionner d'abord la fenêtre : le retardateur démarre ensuite. Il est possible de capturer Capture Studio lui-même et d'ouvrir son menu pendant le décompte.
 
@@ -66,11 +66,11 @@ Le test facultatif -IncludeNetwork télécharge l'installateur de la dernière v
 
 ## Redresser et améliorer une photo
 
-Le bouton **Redresser** dans la barre latérale (également dans Fichier) ouvre un aperçu avant/après. La détection locale propose un contour rectangulaire : ajuster ses quatre coins autour du téléphone, d’un écran ou d’un document. La correction de perspective remet ce contour de face. Les proportions sont estimées par défaut ; des formats portrait et paysage peuvent être choisis. Cette première détection analyse des bords, pas l’identité sémantique d’un objet : un fond chargé ou un contour peu contrasté peut nécessiter une sélection manuelle.
+Le bouton **Redresser** sur la seconde ligne ouvre un aperçu avant/après. La détection locale propose un contour rectangulaire : ajuster ses quatre coins autour du téléphone, d’un écran ou d’un document. La correction de perspective remet ce contour de face. Les proportions sont estimées par défaut ; des formats portrait et paysage peuvent être choisis. Cette première détection analyse des bords, pas l’identité sémantique d’un objet : un fond chargé ou un contour peu contrasté peut nécessiter une sélection manuelle.
 
 Luminosité, contraste et saturation sont réglables. Le bouton d’amélioration automatique propose des réglages de lumière. Rotation fine et quarts de tour sont disponibles. Un fond de couleur automatique ou personnalisée, une marge et une ombre légère peuvent être ajoutés ; aucun fond peut aussi être choisi.
 
-La validation crée une **nouvelle image dans une autre fenêtre**, en conservant l’original et son projet. Les annotations déjà présentes font partie du rendu de la copie corrigée et y sont donc intégrées aux pixels ; elles restent modifiables dans la fenêtre d’origine. Annuler ne remplace pas l’image.
+La validation crée une **nouvelle image dans un autre onglet**, en conservant l’original et son projet. Les annotations déjà présentes font partie du rendu de la copie corrigée et y sont donc intégrées aux pixels ; elles restent modifiables dans la fenêtre d’origine. Annuler ne remplace pas l’image.
 
 Après un recadrage, une proposition peut s’ouvrir lorsqu’un contour incliné est détecté avec une qualité suffisante. Cette proposition est désactivable dans Paramètres. Les images et aperçus restent en mémoire pendant ces traitements locaux ; ils ne sont envoyés à aucun service d’analyse. Les tests publics utilisent uniquement des images synthétiques.
 
@@ -84,7 +84,7 @@ Après un recadrage, une proposition peut s’ouvrir lorsqu’un contour inclin�
 
 ## Essai vidéo 0.18.2
 
-Ouvrir **Vidéo tuto…**, choisir une source, les effets de souris et un emplacement MP4, puis cliquer sur **Enregistrer (3 s)**. Garder la fenêtre à filmer au premier plan. **Ctrl+Maj+F9** met en pause ou reprend ; **Ctrl+Maj+F10** arrête et enregistre. Le panneau se réduit pendant la prise et reste accessible dans la barre des tâches.
+Ouvrir **Vidéo tuto…**, choisir une source, les effets de souris et un emplacement MP4, puis cliquer sur **Enregistrer (3 s)**. Garder la fenêtre à filmer au premier plan. **Ctrl+Maj+F9** met en pause ou reprend ; **Ctrl+Maj+F10** arrête et enregistre. La fenêtre principale se réduit pendant la prise. Une petite commande Pause/Arrêter apparaît hors de la zone filmée si la place le permet ; sinon elle reste réduite dans la barre des tâches. Les raccourcis restent disponibles.
 
 L’essai est sans son, limité à dix minutes, vingt images/s maximum et 1920 pixels sur le grand côté. Choisir **Une partie d’une fenêtre**, sélectionner Chrome puis **Choisir le cadrage…** : tracer la partie de la page à garder, sous les barres à exclure, et confirmer. Un aperçu permet de vérifier le résultat avant de démarrer. Pour modifier le cadre : glisser à l’intérieur pour le déplacer, utiliser les huit poignées pour le redimensionner, ou les flèches du clavier pour le décaler au pixel près (Maj : 10 pixels). Le dernier cadrage confirmé par fenêtre est repris pendant la session ; Annuler le préserve. « Retracer » ou un glissement à l’extérieur permet de recommencer. Le cadre suit les déplacements de la fenêtre ; en cas de redimensionnement, la vidéo se met en attente : retrouver la taille initiale ou arrêter puis refaire le cadrage. Les modes **Fenêtre entière** et **Zone fixe de l’écran** restent disponibles. Les onglets **Capture** et **Pointeur** séparent les réglages, les commandes d’enregistrement restant visibles. La capture repose sur la zone visible à l’écran : vérifier la vidéo avant partage. Le repère violet est généré à partir du pointeur système, sans récupérer l’indicateur interne de Codex. Les actions d’automatisation sans déplacement du pointeur système ne créent pas de déplacement du repère.
 
@@ -96,7 +96,7 @@ L’image est copiée dans le presse-papiers, puis l’application est ouverte :
 
 ## Série de captures
 
-Cliquer sur **Série de captures** dans la colonne de gauche ou le menu Fichier. Choisir **Fenêtre** ou **Zone libre**, régler le délai si besoin, puis **Ajouter une capture** autant de fois que nécessaire. Chaque prise est ajoutée à la liste sans remplacer l’image déjà ouverte. **Pause** masque le panneau et suspend la collecte ; cliquer sur **Série de captures** pour reprendre.
+Cliquer sur **Série** en haut pour ouvrir son onglet. Choisir **Fenêtre** ou **Zone libre**, régler le délai si besoin, puis **Ajouter une capture** autant de fois que nécessaire. Chaque prise est ajoutée à la liste sans remplacer l’image déjà ouverte. **Pause** masque le panneau et suspend la collecte ; cliquer sur **Série** pour reprendre.
 
 Les flèches changent l’ordre, **Retirer** supprime une capture de la série. Choisir un assemblage vertical ou côte à côte et l’espacement, puis **Assembler**. Le résultat s’ouvre dans un nouvel éditeur pour l’annoter, le copier, l’exporter ou enregistrer un projet. Les captures sont fusionnées dans cette image ; l’ordre n’est plus modifiable après assemblage.
 
@@ -114,8 +114,10 @@ La recherche automatique de mises à jour se fait à chaque démarrage si l’op
 
 Méthode retenue, sans installation de skill : [TDD de Matt Pocock](https://github.com/mattpocock/skills/blob/main/skills/engineering/tdd/SKILL.md) pour reproduire l’échec avant correction et contrôler les sorties ; [Ponytail](https://github.com/DietrichGebert/ponytail) pour corriger la lecture de la loupe sans réécrire la capture ; [Impeccable](https://github.com/pbakaus/impeccable) pour clarifier la différence entre zoom de vue et grossissement, en conservant les conventions WinForms existantes.
 
-## Essai de disposition 0.20.0
+## Interface 0.21.0
 
-La version portable de test regroupe **Fichier, Capturer, Série et Vidéo en haut**, conserve les actions de partage à droite, et place les commandes de retouche sur une seconde ligne toujours visible. La colonne gauche contient uniquement les annotations. Les réglages de la sélection passent en premier à droite.
+Les documents, séries et préparations vidéo s’ouvrent dans des onglets. Changer d’onglet conserve les images, annotations et historiques. Le menu contextuel d’un onglet d’image permet de le détacher pour un second écran. La fermeture d’un document modifié demande confirmation ; quitter ferme toutes les fenêtres après ces confirmations.
 
-Cette disposition est préparée pour validation dans une archive **CaptureStudio-Test-0.20.0**, avec réglages et brouillons séparés de la version installée et sans recherche automatique de mises à jour. Fermer une ancienne version de test avant de l’ouvrir.
+Fichier regroupe l’ouverture, la sauvegarde, l’export et la fermeture. Modifier regroupe les sélections, l’alignement, l’OCR et la remise à zéro. Les outils restent à gauche et les réglages de la sélection en priorité à droite. Les paramètres sont accessibles en bas à gauche ou avec Ctrl+virgule, en quatre sections : Apparence, Captures, Windows et Fichiers. Le choix du thème est immédiatement visible ; Annuler rétablit le thème précédent.
+
+Les onglets et le contrôleur vidéo n’ajoutent aucun envoi de données. Les séries restent en mémoire ; les images et préférences suivent les mécanismes locaux existants. Les tests de l’interface utilisent uniquement des documents synthétiques.

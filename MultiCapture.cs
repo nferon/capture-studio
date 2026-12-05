@@ -23,7 +23,7 @@ public partial class Studio {
   window.captureMode.SelectedIndex=captureMode.SelectedIndex;window.delay.Value=delay.Value;
   window.StartPosition=FormStartPosition.Manual;window.Bounds=VisiblePlacement(new Rectangle(Left+32,Top+32,Width,Height),Screen.AllScreens.Select(s=>s.WorkingArea).ToArray());
   root.captureChildren.Add(window);window.FormClosed+=delegate{root.captureChildren.Remove(window);};
-  window.ApplyWindowsTheme();return window;
+  window.ApplyWindowsTheme();if(root.documentTabs!=null)root.EmbedDocument(window);return window;
  }
  List<Studio> PrepareCaptureWindows(int mode){return mode==1?new List<Studio>():HideCaptureWindows();}
  List<Studio> HideCaptureWindows(){var windows=CaptureWindows().Where(w=>w.Visible).ToList();foreach(var window in windows)window.Hide();return windows;}

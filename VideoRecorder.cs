@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.Diagnostics;
@@ -12,9 +12,10 @@ using System.Runtime.InteropServices;
 public partial class Studio {
  VideoRecorderDialog videoDialog;
  bool VideoBusy {get{return CaptureHost.videoDialog!=null&&!CaptureHost.videoDialog.IsDisposed;}}
- void OpenVideo(){var host=CaptureHost;if(host.videoDialog!=null&&!host.videoDialog.IsDisposed){host.videoDialog.Show();host.videoDialog.Activate();return;}host.videoDialog=new VideoRecorderDialog(Icon);host.videoDialog.Show(host);}
+ void OpenVideo(){var host=CaptureHost;if(host.videoDialog!=null&&!host.videoDialog.IsDisposed){if(!host.ShowToolDocument(host.videoDialog,"Vidéo")){host.videoDialog.Show();host.videoDialog.Activate();}return;}host.videoDialog=new VideoRecorderDialog(Icon);if(!host.ShowToolDocument(host.videoDialog,"Vidéo"))host.videoDialog.Show(host);}
 }
 public class VideoRecorderDialog:Form {
+ RecordingController controller;Form recordingHost;FormWindowState previousHostState;
  readonly ComboBox mode=new ComboBox(),windows=new ComboBox();readonly CheckBox nativeCursor=new CheckBox(){Text="Conserver le curseur Windows (main, texte…)",AutoSize=true};readonly CheckBox cursor=new CheckBox(),halo=new CheckBox(),clicks=new CheckBox();readonly NumericUpDown size=new NumericUpDown();readonly Button start=new StudioButton(),pause=new StudioButton(),stop=new StudioButton(),refresh=new StudioButton(),choose=new StudioButton();readonly Label info=new Label();readonly System.Windows.Forms.Timer display=new System.Windows.Forms.Timer(){Interval=200};
  PictureBox sourcePreview;Label sourceSummary;TabControl sections;bool preparing;
  readonly List<CaptureWindow> available=new List<CaptureWindow>();VideoTarget target;TutorialPointer pointer;Task recording;volatile bool paused,ending;volatile string state="";long duration;bool counting;string destination;bool pauseHotkey,stopHotkey;
@@ -24,7 +25,7 @@ public class VideoRecorderDialog:Form {
   Text="Vidéo tuto — Capture Studio";Icon=icon;Size=new Size(700,740);MinimumSize=new Size(650,700);StartPosition=FormStartPosition.CenterParent;Font=new Font("Segoe UI",10);BackColor=StudioTheme.Background;ForeColor=StudioTheme.Text;
   var shell=new TableLayoutPanel(){Dock=DockStyle.Fill,ColumnCount=1,RowCount=3,Padding=new Padding(16)};shell.RowStyles.Add(new RowStyle(SizeType.Absolute,48));shell.RowStyles.Add(new RowStyle(SizeType.Percent,100));shell.RowStyles.Add(new RowStyle(SizeType.Absolute,160));Controls.Add(shell);
   shell.Controls.Add(new Label(){Text="Préparez votre tuto",Dock=DockStyle.Fill,Font=new Font("Segoe UI",16,FontStyle.Bold)},0,0);
-  sections=new TabControl(){Dock=DockStyle.Fill};shell.Controls.Add(sections,0,1);
+  sections=new DocumentTabs(){ItemSize=new Size(220,34)};shell.Controls.Add(sections,0,1);
   var sourceTab=new TabPage("1 · Capture"){BackColor=StudioTheme.Background,ForeColor=StudioTheme.Text};var pointerTab=new TabPage("2 · Pointeur"){BackColor=StudioTheme.Background,ForeColor=StudioTheme.Text};sections.TabPages.Add(sourceTab);sections.TabPages.Add(pointerTab);sections.DrawMode=TabDrawMode.OwnerDrawFixed;sections.DrawItem+=delegate(object sender,DrawItemEventArgs e){using(var brush=new SolidBrush(e.Index==sections.SelectedIndex?StudioTheme.Surface:StudioTheme.Background))e.Graphics.FillRectangle(brush,e.Bounds);TextRenderer.DrawText(e.Graphics,sections.TabPages[e.Index].Text,Font,e.Bounds,StudioTheme.Text,TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter);};
   var sourcePanel=new FlowLayoutPanel(){Dock=DockStyle.Fill,FlowDirection=FlowDirection.TopDown,WrapContents=false,Padding=new Padding(14),AutoScroll=true};sourceTab.Controls.Add(sourcePanel);
   sourcePanel.Controls.Add(new Label(){Text="Que voulez-vous filmer ?",Width=560,Height=26});mode.DropDownStyle=ComboBoxStyle.DropDownList;mode.Width=560;mode.Items.AddRange(new object[]{"Une partie d’une fenêtre (sans les barres)","Une fenêtre entière","Une zone fixe de l’écran"});mode.SelectedIndex=0;sourcePanel.Controls.Add(mode);
@@ -43,7 +44,7 @@ public class VideoRecorderDialog:Form {
   var buttons=new FlowLayoutPanel(){Dock=DockStyle.Fill};footer.Controls.Add(buttons,0,0);start.Text="Enregistrer (3 s)";pause.Text="Pause";stop.Text="Arrêter et enregistrer";foreach(var button in new[]{start,pause,stop}){button.Size=new Size(190,36);buttons.Controls.Add(button);}pause.Enabled=stop.Enabled=false;start.Click+=async delegate{await StartRecording();};pause.Click+=delegate{TogglePause();};stop.Click+=delegate{StopRecording();};
   info.Dock=DockStyle.Fill;info.Text="MP4 sans son · 10 min maximum\nGardez la fenêtre filmée visible au premier plan.";footer.Controls.Add(info,0,1);
   footer.Controls.Add(new Label(){Text="Ctrl+Maj+F9 : pause/reprise   ·   Ctrl+Maj+F10 : arrêter",Dock=DockStyle.Fill,ForeColor=StudioTheme.Secondary},0,2);
-  display.Tick+=delegate{if(recording!=null){info.Text=state+"\nDurée : "+TimeSpan.FromTicks(Interlocked.Read(ref duration)).ToString(@"mm\:ss");pause.Text=paused?"Reprendre":"Pause";}};display.Start();
+  display.Tick+=delegate{if(recording!=null){info.Text=state+"\nDurée : "+TimeSpan.FromTicks(Interlocked.Read(ref duration)).ToString(@"mm\:ss");pause.Text=paused?"Reprendre":"Pause";if(controller!=null&&!controller.IsDisposed)controller.UpdateState(paused,Interlocked.Read(ref duration));}};display.Start();
   FormClosing+=delegate(object sender,FormClosingEventArgs e){if(preparing){e.Cancel=true;return;}if(counting||recording!=null){e.Cancel=true;StopRecording();info.Text="Finalisation du MP4…";}};
   FormClosed+=delegate{display.Dispose();ReleaseInput();if(sourcePreview.Image!=null)sourcePreview.Image.Dispose();};StyleControls(shell);start.BackColor=Color.FromArgb(115,87,255);start.ForeColor=Color.White;Reload();
  }
@@ -52,13 +53,13 @@ public class VideoRecorderDialog:Form {
  static void StyleControls(Control root){foreach(Control control in root.Controls){var button=control as Button;if(button!=null){button.FlatStyle=FlatStyle.Flat;button.FlatAppearance.BorderColor=StudioTheme.Track;button.BackColor=StudioTheme.Surface;button.ForeColor=StudioTheme.Text;}var combo=control as ComboBox;if(combo!=null){combo.FlatStyle=FlatStyle.Flat;combo.BackColor=StudioTheme.Surface;combo.ForeColor=StudioTheme.Text;}var number=control as NumericUpDown;if(number!=null){number.BackColor=StudioTheme.Surface;number.ForeColor=StudioTheme.Text;}StyleControls(control);}}
  void Reload(){ClearSource();available.Clear();windows.Items.Clear();if(mode.SelectedIndex==2)return;foreach(var window in WindowCapture.List(Handle)){if(window.Handle==Handle||window.Title.StartsWith("Capture Studio "))continue;available.Add(window);windows.Items.Add(window.Title);}if(windows.Items.Count>0)windows.SelectedIndex=0;}
  async Task SelectRegion(){
-  if(preparing||recording!=null)return;preparing=true;SetEditing(false);
+  if(preparing||recording!=null)return;preparing=true;SetEditing(false);var preparationHost=TopLevel?this:TopLevelControl as Form;
   try{if(mode.SelectedIndex==0){
-    if(windows.SelectedIndex<0||windows.SelectedIndex>=available.Count)throw new InvalidOperationException("Sélectionnez d’abord une fenêtre.");var window=available[windows.SelectedIndex];Hide();WindowCapture.SetForegroundWindow(window.Handle);await Task.Delay(350);var validation=new VideoTarget(){Window=window.Handle};var bounds=validation.Resolve();
-    using(var image=CaptureFrame(bounds)){if(validation.Resolve()!=bounds)throw new InvalidOperationException("La fenêtre a changé. Recommencez le cadrage.");Show();using(var picker=new VideoWindowCropDialog(image,Icon,VideoCropMemory.Recall(window.Handle,image.Size))){if(picker.ShowDialog(this)!=DialogResult.OK)return;var crop=picker.Selection;if(WindowCapture.BoundsFor(window.Handle).Size!=bounds.Size)throw new InvalidOperationException("La fenêtre a changé de taille : recommencez le cadrage.");
+    if(windows.SelectedIndex<0||windows.SelectedIndex>=available.Count)throw new InvalidOperationException("Sélectionnez d’abord une fenêtre.");var window=available[windows.SelectedIndex];if(preparationHost!=null)preparationHost.Hide();WindowCapture.SetForegroundWindow(window.Handle);await Task.Delay(350);var validation=new VideoTarget(){Window=window.Handle};var bounds=validation.Resolve();
+    using(var image=CaptureFrame(bounds)){if(validation.Resolve()!=bounds)throw new InvalidOperationException("La fenêtre a changé. Recommencez le cadrage.");if(preparationHost!=null)preparationHost.Show();using(var picker=new VideoWindowCropDialog(image,Icon,VideoCropMemory.Recall(window.Handle,image.Size))){if(picker.ShowDialog(this)!=DialogResult.OK)return;var crop=picker.Selection;if(WindowCapture.BoundsFor(window.Handle).Size!=bounds.Size)throw new InvalidOperationException("La fenêtre a changé de taille : recommencez le cadrage.");
       var next=new VideoTarget(){Window=window.Handle,WindowCrop=crop,ReferenceSize=bounds.Size};var preview=image.Clone(crop,PixelFormat.Format32bppRgb);var old=sourcePreview.Image;sourcePreview.Image=preview;if(old!=null)old.Dispose();target=next;VideoCropMemory.Remember(window.Handle,crop);choose.Text="Modifier le cadrage…";sourceSummary.Text="Cadre confirmé : "+crop.Width+" × "+crop.Height+" pixels. Il suit les déplacements de la fenêtre.";}}
-   }else{Hide();await Task.Delay(200);var bounds=SystemInformation.VirtualScreen;using(var screenshot=CaptureFrame(bounds))using(var picker=new VideoWindowCropDialog(screenshot,Icon,VideoCropMemory.Recall(IntPtr.Zero,screenshot.Size))){if(picker.ShowDialog()==DialogResult.OK){var r=picker.Selection;VideoCropMemory.Remember(IntPtr.Zero,r);var preview=screenshot.Clone(r,PixelFormat.Format32bppRgb);r.Offset(bounds.Location);target=new VideoTarget(){Region=r,FixedRegion=true};choose.Text="Modifier la zone…";var old=sourcePreview.Image;sourcePreview.Image=preview;if(old!=null)old.Dispose();sourceSummary.Text="Zone fixe : "+r.Width+" × "+r.Height+" pixels.";}}}
-  }catch(Exception ex){MessageBox.Show(this,ex.Message,"Choisir le cadrage");}finally{Show();preparing=false;SetEditing(true);}
+   }else{if(preparationHost!=null)preparationHost.Hide();await Task.Delay(200);var bounds=SystemInformation.VirtualScreen;using(var screenshot=CaptureFrame(bounds))using(var picker=new VideoWindowCropDialog(screenshot,Icon,VideoCropMemory.Recall(IntPtr.Zero,screenshot.Size))){if(picker.ShowDialog()==DialogResult.OK){var r=picker.Selection;VideoCropMemory.Remember(IntPtr.Zero,r);var preview=screenshot.Clone(r,PixelFormat.Format32bppRgb);r.Offset(bounds.Location);target=new VideoTarget(){Region=r,FixedRegion=true};choose.Text="Modifier la zone…";var old=sourcePreview.Image;sourcePreview.Image=preview;if(old!=null)old.Dispose();sourceSummary.Text="Zone fixe : "+r.Width+" × "+r.Height+" pixels.";}}}
+  }catch(Exception ex){MessageBox.Show(this,ex.Message,"Choisir le cadrage");}finally{if(preparationHost!=null)preparationHost.Show();preparing=false;SetEditing(true);}
  }
  async Task StartRecording(){
   if(recording!=null||counting)return;
@@ -69,12 +70,18 @@ public class VideoRecorderDialog:Form {
    ending=paused=false;duration=0;counting=true;SetEditing(false);stop.Enabled=true;pointer=new TutorialPointer();bool showCursor=cursor.Checked,showHalo=halo.Checked,showClicks=clicks.Checked,useNative=nativeCursor.Checked;int marker=(int)size.Value;
    if(target.Window!=IntPtr.Zero)WindowCapture.SetForegroundWindow(target.Window);
    for(int n=3;n>0&&!ending;n--){info.Text="Début dans "+n+"… Remettez la fenêtre à filmer au premier plan.";await Task.Delay(1000);}counting=false;if(ending){ReleaseInput();SetEditing(true);return;}
-   WindowState=FormWindowState.Minimized;state="Préparation de la vidéo…";pause.Enabled=true;
+   EnterRecordingView();state="Préparation de la vidéo…";pause.Enabled=true;
    recording=Task.Run(()=>Record(target,destination,showCursor,showHalo,showClicks,marker,useNative));
-   try{await recording;WindowState=FormWindowState.Normal;info.Text="MP4 enregistré :\n"+destination;MessageBox.Show(this,"Votre vidéo est enregistrée. Vérifiez le cadrage et les informations visibles avant de la partager.","Vidéo terminée");}
-   finally{recording=null;ReleaseInput();SetEditing(true);WindowState=FormWindowState.Normal;}
-  }catch(Exception ex){counting=false;ReleaseInput();SetEditing(true);WindowState=FormWindowState.Normal;MessageBox.Show(this,ex.Message,"Enregistrement vidéo");}
+   try{await recording;ExitRecordingView();info.Text="MP4 enregistré :\n"+destination;MessageBox.Show(this,"Votre vidéo est enregistrée. Vérifiez le cadrage et les informations visibles avant de la partager.","Vidéo terminée");}
+   finally{recording=null;ReleaseInput();SetEditing(true);ExitRecordingView();}
+  }catch(Exception ex){counting=false;ReleaseInput();SetEditing(true);ExitRecordingView();MessageBox.Show(this,ex.Message,"Enregistrement vidéo");}
  }
+ void EnterRecordingView(){
+  recordingHost=TopLevel?this:TopLevelControl as Form;if(recordingHost!=null){previousHostState=recordingHost.WindowState;recordingHost.WindowState=FormWindowState.Minimized;}
+  Rectangle source=target.FixedRegion?target.Region:WindowCapture.BoundsFor(target.Window);Screen chosen=null;foreach(var screen in Screen.AllScreens)if(!screen.Bounds.IntersectsWith(source)){chosen=screen;break;}if(chosen==null)chosen=Screen.FromRectangle(source);
+  controller=new RecordingController(Icon,TogglePause,StopRecording);controller.Location=new Point(chosen.WorkingArea.Left+12,chosen.WorkingArea.Top+8);if(controller.Bounds.IntersectsWith(source))controller.WindowState=FormWindowState.Minimized;controller.Show();
+ }
+ void ExitRecordingView(){if(controller!=null){controller.Complete();controller.Dispose();controller=null;}if(recordingHost!=null&&!recordingHost.IsDisposed){recordingHost.WindowState=previousHostState;recordingHost.Show();if(recordingHost is Studio)((Studio)recordingHost).ActivateDocument(this);else recordingHost.Activate();recordingHost=null;}if(TopLevel)WindowState=FormWindowState.Normal;}
  void SetEditing(bool value){sections.Enabled=value;start.Enabled=mode.Enabled=windows.Enabled=refresh.Enabled=choose.Enabled=cursor.Enabled=halo.Enabled=clicks.Enabled=nativeCursor.Enabled=size.Enabled=value;if(value){pause.Enabled=stop.Enabled=false;UpdateStart();}}
  void TogglePause(){if(recording!=null)paused=!paused;}
  void StopRecording(){ending=true;state="Finalisation du MP4…";stop.Enabled=pause.Enabled=false;}

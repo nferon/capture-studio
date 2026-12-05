@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Collections.Generic;
 using System.Drawing;
@@ -22,7 +22,7 @@ public partial class Studio:Form {
  public Studio(){
  Text="Capture Studio "+ReleaseVersion+" — vos tutos, au propre"; Width=1280; Height=860; MinimumSize=new Size(900,600); Font=new Font("Segoe UI",10); BackColor=Color.FromArgb(245,246,250); KeyPreview=true;
  ApplyApplicationIcon();BuildModernUi();InitializeNextVersion();
- KeyDown+=delegate(object s,KeyEventArgs e){if(HandleMainShortcuts(e))return;if(HandleEditingKeys(e))return;if(cropping){if(e.KeyCode==Keys.Enter){CommitCrop();e.SuppressKeyPress=true;}if(e.KeyCode==Keys.Escape){cropping=false;cropDragging=false;canvas.Invalidate();e.SuppressKeyPress=true;}return;}if(e.Control&&e.KeyCode==Keys.S){SaveProject();e.SuppressKeyPress=true;return;}if(ActiveControl is TextBoxBase||ActiveControl is UpDownBase)return;if(e.KeyCode==Keys.Delete)Delete();if(e.Control&&e.KeyCode==Keys.Z)Undo();if(e.Control&&e.KeyCode==Keys.Y)Redo();};
+ KeyDown+=delegate(object s,KeyEventArgs e){if(captureHost==null&&documentTabs!=null&&FindDocumentPage(this)!=documentTabs.SelectedTab)return;if(HandleMainShortcuts(e))return;if(HandleEditingKeys(e))return;if(cropping){if(e.KeyCode==Keys.Enter){CommitCrop();e.SuppressKeyPress=true;}if(e.KeyCode==Keys.Escape){cropping=false;cropDragging=false;canvas.Invalidate();e.SuppressKeyPress=true;}return;}if(e.Control&&e.KeyCode==Keys.S){SaveProject();e.SuppressKeyPress=true;return;}if(ActiveControl is TextBoxBase||ActiveControl is UpDownBase)return;if(e.KeyCode==Keys.Delete)Delete();if(e.Control&&e.KeyCode==Keys.Z)Undo();if(e.Control&&e.KeyCode==Keys.Y)Redo();};
  FormClosing+=delegate(object s,FormClosingEventArgs e){HandleWindowClosing(e);};
  }
  Button Add(Control c,string text,Action action){return ModernButton(c,text,"",action,220,false);}
@@ -38,7 +38,7 @@ public partial class Studio:Form {
  void SetPhoto(Bitmap b){if(photo!=null)photo.Dispose();photo=b;cachedSource=null;ResetFeatures();marks.Clear();selected=null;undo.Clear();redo.Clear();projectPath=null;dirty=false;UpdateAdaptivePalette();RefreshSelection();canvas.Invalidate();}
  void Import(){if(!ConfirmDiscard())return;using(var d=new OpenFileDialog(){Filter="Images|*.png;*.jpg;*.jpeg;*.bmp"})if(d.ShowDialog()==DialogResult.OK)using(var image=Image.FromFile(d.FileName))SetPhoto(new Bitmap(image));}
  async void TakeCapture(){
- if(capturing||CaptureHost.capturing)return;var seriesForCapture=SeriesActive?CaptureHost.captureSeries:null;bool separate=CaptureHost.preferences.MultipleWindows&&photo!=null;if(seriesForCapture==null&&!separate&&!ConfirmDiscard())return;capturing=true;CaptureHost.capturing=true;if(seriesForCapture!=null)seriesForCapture.BeginCapture();int mode=captureMode.SelectedIndex;int seconds=(int)delay.Value;var hidden=PrepareCaptureWindows(mode);
+ if(captureHost==null&&documentTabs!=null&&ActiveImageDocument!=this&&!SeriesActive){ActiveImageDocument.TakeCapture();return;}if(capturing||CaptureHost.capturing)return;var seriesForCapture=SeriesActive?CaptureHost.captureSeries:null;bool separate=CaptureHost.preferences.MultipleWindows&&photo!=null;if(seriesForCapture==null&&!separate&&!ConfirmDiscard())return;capturing=true;CaptureHost.capturing=true;if(seriesForCapture!=null){ShowImageBeforeCapture();seriesForCapture.BeginCapture();}int mode=captureMode.SelectedIndex;int seconds=(int)delay.Value;var hidden=PrepareCaptureWindows(mode);
  try{
  await System.Threading.Tasks.Task.Delay(250);
  if(mode==1){
@@ -56,10 +56,10 @@ public partial class Studio:Form {
  using(var all=new Bitmap(bounds.Width,bounds.Height)){using(var g=Graphics.FromImage(all))g.CopyFromScreen(bounds.Location,Point.Empty,bounds.Size);
  if(mode==2)AcceptCapture(new Bitmap(all),separate);else using(var picker=new RegionPicker(all,bounds)){if(picker.ShowDialog()==DialogResult.OK)AcceptCapture(all.Clone(picker.Selection,PixelFormat.Format32bppArgb),separate);}}
  }
- }catch(OperationCanceledException){}catch(Exception ex){MessageBox.Show(ex.Message,"Capture Studio");}finally{capturing=false;CaptureHost.capturing=false;RestoreCaptureWindows(hidden);if(!IsDisposed){Show();if(lastCaptureWindow!=null&&!lastCaptureWindow.IsDisposed){lastCaptureWindow.Activate();lastCaptureWindow=null;}else Activate();}if(seriesForCapture!=null&&!seriesForCapture.IsDisposed)seriesForCapture.CaptureFinished();}
+ }catch(OperationCanceledException){}catch(Exception ex){MessageBox.Show(ex.Message,"Capture Studio");}finally{capturing=false;CaptureHost.capturing=false;RestoreCaptureWindows(hidden);if(!IsDisposed){Show();if(lastCaptureWindow!=null&&!lastCaptureWindow.IsDisposed){lastCaptureWindow.Activate();lastCaptureWindow=null;}else CaptureHost.ActivateDocument(this);}if(seriesForCapture!=null&&!seriesForCapture.IsDisposed){seriesForCapture.CaptureFinished();CaptureHost.ActivateDocument(seriesForCapture);}}
  }
- void SaveProject(){if(photo==null)return;using(var d=new SaveFileDialog(){Filter="Projet Capture Studio|*.capture",FileName=projectPath??"Mon tutoriel.capture"}){if(d.ShowDialog()!=DialogResult.OK)return;using(var ms=new MemoryStream()){photo.Save(ms,ImageFormat.Png);var data=json.Serialize(new Project(){Image=Convert.ToBase64String(ms.ToArray()),Marks=marks,CropX=crop.X,CropY=crop.Y,CropWidth=crop.Width,CropHeight=crop.Height,Blur=blurAmount});File.WriteAllText(d.FileName,data);projectPath=d.FileName;RememberProject(projectPath);dirty=false;status.Text="Projet enregistré — tous les éléments restent modifiables.";}}}
- void OpenProject(){FinishInlineText(true);using(var d=new OpenFileDialog(){Title="Ouvrir une image ou un projet",Filter="Images et projets|*.png;*.jpg;*.jpeg;*.bmp;*.capture|Images PNG|*.png|Projet Capture Studio|*.capture|Autres images|*.jpg;*.jpeg;*.bmp"})if(d.ShowDialog(this)==DialogResult.OK)try{OpenExternalFile(d.FileName);}catch(Exception ex){MessageBox.Show(this,ex.Message,"Ouverture impossible");}}
+ void SaveProject(){if(photo==null)return;FinishInlineText(true);if(String.IsNullOrEmpty(projectPath))SaveProjectAs();else WriteProject(projectPath);}
+ void OpenProject(){FinishInlineText(true);using(var d=new OpenFileDialog(){Title="Ouvrir une image ou un projet",Filter="Images et projets|*.png;*.jpg;*.jpeg;*.bmp;*.capture|Images PNG|*.png|Projet Capture Studio|*.capture|Autres images|*.jpg;*.jpeg;*.bmp"})if(d.ShowDialog(this)==DialogResult.OK)try{if(CaptureHost.documentTabs!=null&&photo!=null)OpenNewWindow(new[]{d.FileName});else OpenExternalFile(d.FileName);}catch(Exception ex){MessageBox.Show(this,ex.Message,"Ouverture impossible");}}
  void Export(){if(photo==null)return;FinishInlineText(true);try{using(var d=new SaveFileDialog(){Filter="Image PNG|*.png",InitialDirectory=EnsureCaptureDirectory(),FileName="Capture-"+DateTime.Now.ToString("yyyy-MM-dd-HHmmss-fff")+".png"})if(d.ShowDialog()==DialogResult.OK)using(var b=Render())b.Save(d.FileName,ImageFormat.Png);}catch(Exception ex){MessageBox.Show(this,ex.Message,"Export impossible");}}
  Bitmap Render(){var v=ViewRect;var b=new Bitmap(v.Width,v.Height);using(var g=Graphics.FromImage(b)){g.TranslateTransform(-v.X,-v.Y);g.SetClip(v);DrawBackground(g);DrawMarks(g,false);}return b;}
  PointF ImagePoint(Point p){return new PointF((p.X-ox)/scale,(p.Y-oy)/scale);}float Dist(PointF a,float x,float y){return (float)Math.Sqrt((a.X-x)*(a.X-x)+(a.Y-y)*(a.Y-y));}
