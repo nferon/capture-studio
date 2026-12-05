@@ -101,3 +101,15 @@ Cliquer sur **Série de captures** dans la colonne de gauche ou le menu Fichier.
 Les flèches changent l’ordre, **Retirer** supprime une capture de la série. Choisir un assemblage vertical ou côte à côte et l’espacement, puis **Assembler**. Le résultat s’ouvre dans un nouvel éditeur pour l’annoter, le copier, l’exporter ou enregistrer un projet. Les captures sont fusionnées dans cette image ; l’ordre n’est plus modifiable après assemblage.
 
 La série est conservée en mémoire uniquement pendant la session : l’assembler avant de quitter pour la conserver. Le nombre de prises n’est pas fixé ; les limites de mémoire et de dimensions peuvent demander de réduire la série. Aucune capture intermédiaire n’est envoyée ou enregistrée en plus sur disque.
+
+## Vérifications du rendu et des mises à jour
+
+Les loupes respectent les **flous locaux et les masques**, dans l’éditeur et le rendu PNG utilisé pour les copies et partages. Le flou d’arrière-plan est un effet de présentation distinct. Un projet .capture garde l’original pour permettre les modifications : utiliser un PNG pour partager une image aplatie.
+
+Les tests VerifyLoupePrivacy et VerifyLoupeCenter utilisent uniquement des mires synthétiques. Ils vérifient les pixels du rendu, le PNG, les formats Bitmap et PNG préparés pour le presse-papiers, le déplacement de la loupe, ses grossissements et le recadrage. Ils ne remplacent pas le presse-papiers système et ne collent pas d’image dans une application externe.
+
+Le test distingue **zoom de la vue** et **DPI Windows réel**. Le paramètre scripts/test.ps1 -RequireDpiMatrix exige des fenêtres effectivement exercées à 96 et 144 dpi, sans modifier les réglages Windows ; en leur absence, il échoue au lieu d’annoncer une validation complète. Les essais locaux de cette version ont exercé Windows à 120 dpi et les vues à 100 % / 150 %.
+
+La recherche automatique de mises à jour se fait à chaque démarrage si l’option correspondante est cochée. Une version disponible affiche une proposition non bloquante ou une notification près de l’horloge. Installer reste une action à confirmer. Sans nouveauté ou hors connexion, le démarrage reste silencieux.
+
+Méthode retenue, sans installation de skill : [TDD de Matt Pocock](https://github.com/mattpocock/skills/blob/main/skills/engineering/tdd/SKILL.md) pour reproduire l’échec avant correction et contrôler les sorties ; [Ponytail](https://github.com/DietrichGebert/ponytail) pour corriger la lecture de la loupe sans réécrire la capture ; [Impeccable](https://github.com/pbakaus/impeccable) pour clarifier la différence entre zoom de vue et grossissement, en conservant les conventions WinForms existantes.

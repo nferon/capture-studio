@@ -31,6 +31,7 @@ public partial class Studio {
   Shown+=delegate{if(preferences.Hotkey){EnsureTray();TryRestoreHotkey();}if(startInBackground){EnsureTray();Hide();}else HandleLaunch(startupArguments);CheckStartupUpdate();};
  }
  void HandleLaunch(string[] args,bool forwarded=false){
+  if(forwarded)CheckStartupUpdate();
   if(forwarded&&(args.Length==0||args.Any(a=>!a.StartsWith("--",StringComparison.Ordinal)))){OpenNewWindow(args);return;}
   if(args.Contains("--background"))return;Show();if(WindowState==FormWindowState.Minimized)WindowState=FormWindowState.Normal;WindowCapture.SetForegroundWindow(Handle);Activate();
   if(args.Contains("--resume-update")){RestoreUpdateSession();return;}

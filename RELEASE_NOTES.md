@@ -1,3 +1,13 @@
+﻿## 0.19.1 — protection du flou dans les loupes et mises à jour au démarrage
+
+- Correction d’un défaut reproduit par une mire synthétique : la loupe pouvait relire des pixels nets de l’image originale malgré un flou local ou un masque. Elle utilise désormais une source avec ces protections appliquées. Elle ne repeint plus les zones protégées sous son cercle, quel que soit l’ordre des annotations. Le correctif passe par le rendu partagé entre éditeur, PNG, partage et presse-papiers.
+- Le flou d’arrière-plan reste un effet de présentation, avec des détails nets dans les loupes ; les protections locales restent prioritaires. Les projets .capture restent modifiables et contiennent l’image originale : partager un PNG pour transmettre un rendu aplati.
+- Recherche des mises à jour à chaque démarrage, même après un contrôle le même jour, et lors d’une nouvelle ouverture quand l’application reste près de l’horloge. Une notification visible propose Installer ou Plus tard ; aucun téléchargement ni installation automatique sans confirmation. Le réglage de désactivation et les versions de test indépendantes sont respectés.
+- Notification différée pendant une capture, un OCR, un redressement ou une vidéo. Application masquée : notification près de l’horloge, puis proposition à l’ouverture. Pas de prise de focus par la proposition.
+- Tests : damier flouté et masque dans les loupes, deux ordres de calques, recouvrement, flou local combiné au fond, PNG et payloads Bitmap/PNG de presse-papiers. Le presse-papiers personnel n’est pas écrasé par ces tests.
+- Mire asymétrique : centrage après glissement du cercle et changement de grossissement, vues à 100 % / 150 %, recadrage, dimensions PNG inchangées. Ces facteurs de vue ne sont pas un test de mise à l’échelle Windows. DPI Windows réellement exercés localement : 120 dpi (125 %). La matrice réelle 96/144 dpi reste à compléter sur des environnements configurés à 100 % et 150 %. scripts/test.ps1 -RequireDpiMatrix exige les deux valeurs et échoue si elles manquent.
+- Contrôles de démarrage testés sans réseau : relances le même jour, notification visible, attente pendant capture, désactivation et absence de requêtes concurrentes. Aucune capture ni préférence n’est transmise lors de la recherche GitHub.
+
 ﻿## 0.19.0 — série de captures à assembler
 
 - « Série de captures » dans la colonne de gauche et le menu Fichier. Ajouter des captures successives avec les modes Fenêtre, Zone libre ou Tous les écrans et le retardateur existant, sans remplacer le projet courant.

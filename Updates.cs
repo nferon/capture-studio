@@ -46,17 +46,19 @@ public static class StudioUpdate {
 
 public partial class Studio {
  bool checkingUpdates;
+ protected virtual Task<StudioRelease> FetchUpdateRelease(){return StudioUpdate.Latest();}
+ protected virtual void NotifyUpdateAvailable(StudioRelease release){QueueUpdateNotification(release);}
  async Task CheckUpdates(bool interactive){
   if(TestBuild){if(interactive)MessageBox.Show(this,"Cette version de test est indépendante. Utilisez la version installée pour rechercher les mises à jour officielles.","Version de test");return;}
   if(captureHost!=null){await captureHost.CheckUpdates(interactive);return;}
   if(checkingUpdates)return;checkingUpdates=true;
   try{
    if(interactive)status.Text="Recherche d’une mise à jour…";
-   var release=await StudioUpdate.Latest();if(IsDisposed)return;
+   var release=await FetchUpdateRelease();if(IsDisposed)return;preferences.LastUpdateCheckUtc=DateTime.UtcNow.ToString("o",CultureInfo.InvariantCulture);SavePreferences();
    var version=StudioUpdate.VersionFromTag(release.tag_name);
    if(version<=new Version(ReleaseVersion)){if(interactive)MessageBox.Show(this,"Capture Studio "+ReleaseVersion+" est à jour.","Mises à jour");return;}
    status.Text="Capture Studio "+version.ToString(3)+" est disponible — Fichier > Rechercher les mises à jour.";
-   if(!interactive)return;
+   if(!interactive){NotifyUpdateAvailable(release);return;}
    var asset=StudioUpdate.Installer(release);
    if(MessageBox.Show(this,"La version "+version.ToString(3)+" est disponible. Télécharger puis installer la mise à jour ?\n\nVos captures ouvertes devront être enregistrées avant le redémarrage.","Mise à jour de Capture Studio",MessageBoxButtons.YesNo,MessageBoxIcon.Information)!=DialogResult.Yes)return;
    status.Text="Téléchargement de la version "+version.ToString(3)+"…";
@@ -95,8 +97,7 @@ public partial class Studio {
   catch(Exception ex){MessageBox.Show(this,"Les projets restent enregistrés et peuvent être ouverts avec Ctrl+O.\n\n"+ex.Message,"Reprise après mise à jour");}
  }
  async void CheckStartupUpdate(){
-  if(!preferences.CheckUpdates)return;
-  DateTime last;if(DateTime.TryParse(preferences.LastUpdateCheckUtc,CultureInfo.InvariantCulture,DateTimeStyles.RoundtripKind,out last)&&DateTime.UtcNow-last.ToUniversalTime()<TimeSpan.FromDays(1))return;
-  preferences.LastUpdateCheckUtc=DateTime.UtcNow.ToString("o",CultureInfo.InvariantCulture);SavePreferences();await CheckUpdates(false);
+  if(TestBuild||captureHost!=null||!preferences.CheckUpdates)return;
+  await CheckUpdates(false);
  }
 }

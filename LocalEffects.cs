@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Imaging;
@@ -20,7 +20,14 @@ public partial class Studio {
  }
  void RefreshLocalEffects(){if(localBlurRow==null)return;bool lens=selected!=null&&selected.Kind=="Loupe";inPlaceBox.Visible=lens;if(lens)inPlaceBox.Checked=selected.InPlace;linkBox.Enabled=!lens||!selected.InPlace;localBlurRow.Visible=selected!=null&&selected.Kind=="Flou local";if(selected!=null&&selected.Kind=="Flou local"){localSigma.Value=(decimal)Math.Max(1,Math.Min(12,selected.BlurSigma));blurBorderBox.Checked=selected.BlurBorder;}}
  void DrawBlurHandle(Graphics g,float x,float y){float r=5/scale;using(var brush=new SolidBrush(Color.FromArgb(115,87,255)))g.FillRectangle(brush,x-r,y-r,r*2,r*2);}
- void ClearLocalBlur(){foreach(var entry in localBlurCache.Values)entry.Image.Dispose();localBlurCache.Clear();}
+ Bitmap loupeProtectedPhoto;string loupePrivacyState;
+ Bitmap LoupeSource(){
+  var privacy=marks.FindAll(m=>m.Kind=="Flou local"||m.Kind=="Masquer");if(privacy.Count==0)return photo;string state=json.Serialize(privacy);if(loupeProtectedPhoto!=null&&state==loupePrivacyState)return loupeProtectedPhoto;
+  var next=new Bitmap(photo);try{using(var g=Graphics.FromImage(next))foreach(var mark in privacy){if(mark.Kind=="Flou local")DrawLocalBlur(g,mark,false);else using(var brush=new SolidBrush(Color.FromArgb(mark.Color)))g.FillRectangle(brush,MarkBounds(mark));}}catch{next.Dispose();throw;}
+  if(loupeProtectedPhoto!=null)loupeProtectedPhoto.Dispose();loupeProtectedPhoto=next;loupePrivacyState=state;return next;
+ }
+ void ExcludeProtectedAreas(Graphics g){foreach(var mark in marks)if(mark.Kind=="Flou local"||mark.Kind=="Masquer")g.ExcludeClip(Rectangle.Ceiling(MarkBounds(mark)));}
+ void ClearLocalBlur(){if(loupeProtectedPhoto!=null){loupeProtectedPhoto.Dispose();loupeProtectedPhoto=null;}loupePrivacyState=null;foreach(var entry in localBlurCache.Values)entry.Image.Dispose();localBlurCache.Clear();}
  void DrawLocalBlur(Graphics g,Mark mark,bool editing){
   Rectangle bounds=Rectangle.Intersect(Rectangle.Ceiling(MarkBounds(mark)),new Rectangle(Point.Empty,photo.Size));if(bounds.Width<1||bounds.Height<1)return;float sigma=Math.Max(1,Math.Min(12,mark.BlurSigma));BlurEntry entry;
   if(!localBlurCache.TryGetValue(mark,out entry)||entry.Bounds!=bounds||entry.Sigma!=sigma){if(entry!=null)entry.Image.Dispose();int halo=(int)Math.Ceiling(3*sigma);var extended=Rectangle.Intersect(Rectangle.Inflate(bounds,halo,halo),new Rectangle(Point.Empty,photo.Size));using(var part=photo.Clone(extended,PixelFormat.Format32bppArgb))using(var filtered=GaussianBlur(part,sigma)){var local=new Rectangle(bounds.X-extended.X,bounds.Y-extended.Y,bounds.Width,bounds.Height);entry=new BlurEntry(){Bounds=bounds,Sigma=sigma,Image=filtered.Clone(local,PixelFormat.Format32bppArgb)};}localBlurCache[mark]=entry;}

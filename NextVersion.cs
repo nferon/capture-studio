@@ -63,7 +63,7 @@ public partial class Studio {
    var remember=new CheckBox(){Text="Mémoriser la taille, la position et l’écran de la fenêtre",Checked=preferences.RememberWindow,AutoSize=true,ForeColor=StudioTheme.Text,Margin=new Padding(3,8,3,6)};panel.Controls.Add(remember);
    var multiple=new CheckBox(){Text="Ouvrir les nouvelles captures dans des fenêtres séparées",Checked=preferences.MultipleWindows,AutoSize=true,ForeColor=StudioTheme.Text,Margin=new Padding(3,8,3,6)};panel.Controls.Add(multiple);
    var straightenCheck=new CheckBox(){Text="Proposer un redressement après recadrage si un contour incliné est détecté",Checked=preferences.SuggestStraightening,AutoSize=true,ForeColor=StudioTheme.Text,Margin=new Padding(3,8,3,6)};panel.Controls.Add(straightenCheck);
-   var updateCheck=new CheckBox(){Text="Vérifier les mises à jour au démarrage",Checked=preferences.CheckUpdates,AutoSize=true,ForeColor=StudioTheme.Text,Margin=new Padding(3,8,3,6)};panel.Controls.Add(updateCheck);
+   var updateCheck=new CheckBox(){Text="Vérifier les mises à jour à chaque démarrage",Checked=preferences.CheckUpdates,AutoSize=true,ForeColor=StudioTheme.Text,Margin=new Padding(3,8,3,6)};panel.Controls.Add(updateCheck);
    var shortcut=AddShortcutSettings(panel);
    Heading(panel,"APPARENCE");var theme=new ComboBox(){DropDownStyle=ComboBoxStyle.DropDownList,FlatStyle=FlatStyle.Flat,Width=240,BackColor=StudioTheme.Surface,ForeColor=StudioTheme.Text};theme.Items.AddRange(new object[]{"Système","Clair","Sombre"});theme.SelectedItem=preferences.Theme;if(theme.SelectedIndex<0)theme.SelectedIndex=0;panel.Controls.Add(theme);
    Heading(panel,"DOSSIER DES CAPTURES PNG");
