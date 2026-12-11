@@ -4,7 +4,7 @@ Outil Windows de capture et d'annotation pour préparer des tutoriels : capture 
 
 ## Installer
 
-Télécharger **CaptureStudio-Setup-0.21.1.exe** depuis [la dernière version](https://github.com/nferon/capture-studio/releases/latest). L’installateur demande à l’application de sauvegarder ses projets puis de quitter proprement. Annuler une sauvegarde annule l’installation. Les versions antérieures à 0.15.1 doivent être quittées manuellement via l’icône près de l’horloge une dernière fois.
+Télécharger **CaptureStudio-Setup-0.22.0.exe** depuis [la dernière version](https://github.com/nferon/capture-studio/releases/latest). L’installateur demande à l’application de sauvegarder ses projets puis de quitter proprement. Annuler une sauvegarde annule l’installation. Les versions antérieures à 0.15.1 doivent être quittées manuellement via l’icône près de l’horloge une dernière fois.
 
 L'installation se fait pour l'utilisateur courant dans `%LOCALAPPDATA%\Programs\CaptureStudio`, sans droits administrateur. Un raccourci est créé dans le menu Démarrer. Les réglages et brouillons sont conservés séparément dans `%LOCALAPPDATA%\CaptureStudio`. Les fichiers `.capture` enregistrés par l'utilisateur ne sont pas déplacés.
 
@@ -23,13 +23,15 @@ La vérification de téléchargement ne remplace pas une signature Authenticode.
 
 ## Utiliser
 
+- **Extraire le texte ▾** : OCR local, avec sélection dans l’image ou sur l’écran, ou extraction de toute l’image. La sélection sur l’écran fonctionne aussi sans image ouverte.
+- **Édition** : sélectionner, aligner, rétablir le cadrage ou vider l’image. Les Paramètres restent accessibles en bas à gauche dans l’éditeur, Série et Vidéo.
 - **Ouvrir / Ctrl+O** : PNG, JPEG, BMP et projets `.capture`.
 - **Ctrl+S** : enregistrer le projet modifiable.
 - **Alt+Maj+S** ou **Ctrl+Maj+S** : exporter un PNG. Un autre logiciel peut réserver l'une de ces combinaisons.
 - **Ctrl+A / Ctrl+C / Ctrl+V** : sélectionner l'image, copier le rendu, importer depuis le presse-papiers.
 - **+ / Ctrl+N** : nouvel onglet. Un nouveau lancement ouvre aussi un onglet. **Ctrl+W** ferme le document ; le menu contextuel permet de le détacher dans une fenêtre séparée.
 - **Molette** : zoom ; **Espace + glisser** ou **clic molette maintenu** : déplacer la vue.
-- **Modifier > Vider l’image** : remettre uniquement cet éditeur à vide.
+- **Édition > Vider l’image** : remettre uniquement cet éditeur à vide.
 
 En mode Fenêtre, sélectionner d'abord la fenêtre : le retardateur démarre ensuite. Il est possible de capturer Capture Studio lui-même et d'ouvrir son menu pendant le décompte.
 
@@ -114,10 +116,12 @@ La recherche automatique de mises à jour se fait à chaque démarrage si l’op
 
 Méthode retenue, sans installation de skill : [TDD de Matt Pocock](https://github.com/mattpocock/skills/blob/main/skills/engineering/tdd/SKILL.md) pour reproduire l’échec avant correction et contrôler les sorties ; [Ponytail](https://github.com/DietrichGebert/ponytail) pour corriger la lecture de la loupe sans réécrire la capture ; [Impeccable](https://github.com/pbakaus/impeccable) pour clarifier la différence entre zoom de vue et grossissement, en conservant les conventions WinForms existantes.
 
-## Interface 0.21.1
+## Interface 0.22.0
 
 Les documents, séries et préparations vidéo s’ouvrent dans des onglets. Changer d’onglet conserve les images, annotations et historiques. Le menu contextuel d’un onglet d’image permet de le détacher pour un second écran. La fermeture d’un document modifié demande confirmation ; quitter ferme toutes les fenêtres après ces confirmations.
 
 Fichier regroupe l’ouverture, la sauvegarde, l’export et la fermeture. Modifier regroupe les sélections, l’alignement, l’OCR et la remise à zéro. Les outils restent à gauche et les réglages de la sélection en priorité à droite. Les paramètres sont accessibles en bas à gauche ou avec Ctrl+virgule, en quatre sections : Apparence, Captures, Windows et Fichiers. Le choix du thème est immédiatement visible ; Annuler rétablit le thème précédent.
 
-Les onglets et le contrôleur vidéo n’ajoutent aucun envoi de données. Les séries restent en mémoire ; les images et préférences suivent les mécanismes locaux existants. Les tests de l’interface utilisent uniquement des documents synthétiques.
+Les onglets d’images importées portent leur nom de fichier, avec une infobulle pour les noms longs. Les séries restent en mémoire jusqu’à l’assemblage ; l’image finale utilise les brouillons locaux de l’éditeur. Les tests de l’interface utilisent uniquement des documents synthétiques.
+
+La revue des emplacements de stockage et des transmissions est détaillée dans [PRIVACY.md](PRIVACY.md). Aucun envoi automatique de capture n’a été identifié dans les chemins examinés. Les copies d’images demandent à Windows de ne pas les synchroniser par le presse-papiers cloud. Un dossier d’export synchronisé ou réseau peut néanmoins transmettre les fichiers via un service externe ; choisir un dossier local non synchronisé pour les garder sur ce seul PC.

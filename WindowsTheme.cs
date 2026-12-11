@@ -5,6 +5,11 @@ using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
+sealed class StudioComboBox:ComboBox {
+ public StudioComboBox(){DrawMode=DrawMode.OwnerDrawFixed;FlatStyle=FlatStyle.Flat;}
+ protected override void OnDrawItem(DrawItemEventArgs e){bool selected=(e.State&DrawItemState.Selected)!=0;using(var brush=new SolidBrush(selected?StudioTheme.Active:StudioTheme.Surface))e.Graphics.FillRectangle(brush,e.Bounds);string text=e.Index>=0?GetItemText(Items[e.Index]):Text;TextRenderer.DrawText(e.Graphics,text,Font,e.Bounds,Enabled?StudioTheme.Text:StudioTheme.Secondary,TextFormatFlags.VerticalCenter|TextFormatFlags.EndEllipsis);if((e.State&DrawItemState.Focus)!=0)e.DrawFocusRectangle();base.OnDrawItem(e);}
+ protected override void WndProc(ref Message m){base.WndProc(ref m);if(m.Msg==0xF&&DropDownStyle==ComboBoxStyle.DropDownList&&IsHandleCreated){using(var g=Graphics.FromHwnd(Handle)){var arrow=new Rectangle(Width-SystemInformation.VerticalScrollBarWidth-1,1,SystemInformation.VerticalScrollBarWidth,Height-2);using(var brush=new SolidBrush(StudioTheme.Surface))g.FillRectangle(brush,arrow);int x=arrow.Left+arrow.Width/2,y=arrow.Top+arrow.Height/2;using(var brush=new SolidBrush(Enabled?StudioTheme.Text:StudioTheme.Secondary))g.FillPolygon(brush,new[]{new Point(x-4,y-2),new Point(x+4,y-2),new Point(x,y+2)});using(var pen=new Pen(StudioTheme.Track))g.DrawRectangle(pen,0,0,Width-1,Height-1);}}}
+}
 static class StudioTheme {
  public static bool Dark;
  public static Color Surface {get{return Dark?Color.FromArgb(46,46,46):Color.FromArgb(251,251,251);}}

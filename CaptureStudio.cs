@@ -14,7 +14,7 @@ public class Mark {
 public class Project { public bool Empty; public string Image; public List<Mark> Marks; public int CropX,CropY,CropWidth,CropHeight,Blur; }
 public partial class Studio:Form {
  Bitmap photo; List<Mark> marks=new List<Mark>(); Stack<string> undo=new Stack<string>(),redo=new Stack<string>();
- Panel canvas=new BufferedPanel(); Label status=new Label(); ComboBox captureMode=new ComboBox(),tool=new ComboBox(); NumericUpDown thickness=new NumericUpDown(),delay=new NumericUpDown(),size=new NumericUpDown(),zoom=new NumericUpDown();
+ Panel canvas=new BufferedPanel(); Label status=new Label(); ComboBox captureMode=new StudioComboBox(),tool=new StudioComboBox(); NumericUpDown thickness=new NumericUpDown(),delay=new NumericUpDown(),size=new NumericUpDown(),zoom=new NumericUpDown();
  bool syncing; Label selectionTitle=new Label(),sizeTitle=new Label(); FlowLayoutPanel zoomRow; Button colorButton; List<Button> toolButtons=new List<Button>(); ToolTip tips=new ToolTip();
  Mark selected; PointF last; int handle; bool dragging,dirty; float scale=1,ox,oy; Color ink=Color.FromArgb(115,87,255); string projectPath;
  JavaScriptSerializer json=new JavaScriptSerializer(){MaxJsonLength=100000000};
@@ -35,7 +35,7 @@ public partial class Studio:Form {
  void Undo(){if(undo.Count==0)return;redo.Push(State());RestoreState(undo.Pop());selected=null;dirty=true;RefreshSelection();canvas.Invalidate();}void Redo(){if(redo.Count==0)return;undo.Push(State());RestoreState(redo.Pop());selected=null;dirty=true;RefreshSelection();canvas.Invalidate();}
  void Delete(){if(selected==null)return;Checkpoint();foreach(var m in new List<Mark>(selection))marks.Remove(m);marks.Remove(selected);selection.Clear();selected=null;Renumber();RefreshSelection();canvas.Invalidate();}
  void Renumber(){int i=1;foreach(var m in marks)if(m.Kind=="Numéro")m.Text=(i++).ToString();}
- void SetPhoto(Bitmap b){if(photo!=null)photo.Dispose();photo=b;cachedSource=null;ResetFeatures();marks.Clear();selected=null;undo.Clear();redo.Clear();projectPath=null;dirty=false;UpdateAdaptivePalette();RefreshSelection();canvas.Invalidate();}
+ void SetPhoto(Bitmap b){if(photo!=null)photo.Dispose();photo=b;imageFileName=null;cachedSource=null;ResetFeatures();marks.Clear();selected=null;undo.Clear();redo.Clear();projectPath=null;dirty=false;UpdateAdaptivePalette();RefreshSelection();canvas.Invalidate();}
  void Import(){if(!ConfirmDiscard())return;using(var d=new OpenFileDialog(){Filter="Images|*.png;*.jpg;*.jpeg;*.bmp"})if(d.ShowDialog()==DialogResult.OK)using(var image=Image.FromFile(d.FileName))SetPhoto(new Bitmap(image));}
  async void TakeCapture(){
  if(captureHost==null&&documentTabs!=null&&ActiveImageDocument!=this&&!SeriesActive){ActiveImageDocument.TakeCapture();return;}if(capturing||CaptureHost.capturing)return;var seriesForCapture=SeriesActive?CaptureHost.captureSeries:null;bool separate=CaptureHost.preferences.MultipleWindows&&photo!=null;if(seriesForCapture==null&&!separate&&!ConfirmDiscard())return;capturing=true;CaptureHost.capturing=true;if(seriesForCapture!=null){ShowImageBeforeCapture();seriesForCapture.BeginCapture();}int mode=captureMode.SelectedIndex;int seconds=(int)delay.Value;var hidden=PrepareCaptureWindows(mode);

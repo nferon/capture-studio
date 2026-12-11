@@ -1,11 +1,11 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
 public partial class Studio {
  Button cropImageAction,undoAction,redoAction;Button adjustImageAction;Button clearCaptureAction;StudioButton captureAction,copyAction,exportAction;Button paletteReference;bool paletteExpanded;
- void RefreshEditorActions(){UpdateDocumentCaption();if(captureAction==null)return;bool ready=photo!=null;captureAction.Primary=!ready;copyAction.Primary=ready;exportAction.Primary=false;copyAction.Enabled=exportAction.Enabled=ready;if(shareAction!=null)shareAction.Enabled=ready;if(clearCaptureAction!=null)clearCaptureAction.Enabled=ready;if(adjustImageAction!=null)adjustImageAction.Enabled=ready;if(cropImageAction!=null)cropImageAction.Enabled=ready;if(undoAction!=null)undoAction.Enabled=undo.Count>0;if(redoAction!=null)redoAction.Enabled=redo.Count>0;captureAction.Invalidate();copyAction.Invalidate();exportAction.Invalidate();}
+ void RefreshEditorActions(){UpdateDocumentCaption();if(captureAction==null)return;bool ready=photo!=null;captureAction.Primary=!ready;copyAction.Primary=ready;exportAction.Primary=false;copyAction.Enabled=exportAction.Enabled=ready;if(shareAction!=null)shareAction.Enabled=ready;if(clearCaptureAction!=null)clearCaptureAction.Enabled=true;if(adjustImageAction!=null)adjustImageAction.Enabled=ready;if(cropImageAction!=null)cropImageAction.Enabled=ready;if(undoAction!=null)undoAction.Enabled=undo.Count>0;if(redoAction!=null)redoAction.Enabled=redo.Count>0;captureAction.Invalidate();copyAction.Invalidate();exportAction.Invalidate();}
  void ArrangeEditorProperties(){
   sidebar.Controls.SetChildIndex(propertyCard,0);sidebar.Controls.SetChildIndex(emptySelection,1);
   var order=new Control[]{selectionTitle,zoomRow,sizeTitle,sizeSlider,inPlaceBox,linkBox,lensHere,localBlurRow,colorHeading,colorPalette,colorButton,thicknessHeading,thicknessSlider,elementActions};for(int i=0;i<order.Length;i++)if(order[i]!=null)propertyCard.Controls.SetChildIndex(order[i],i);

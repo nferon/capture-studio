@@ -1,0 +1,41 @@
+# Captures en série : stockage et transmissions
+
+Revue du 11 décembre 2026, sources et tests de la version 0.22.0.
+
+## Résultat et limites
+
+Aucun envoi automatique de capture n’a été identifié dans les chemins examinés : prise, aperçu, série, assemblage, brouillons, OCR et recherche de mises à jour. Les prises intermédiaires sont en mémoire ; le résultat assemblé rejoint l’éditeur et son système de brouillons locaux.
+
+Ce constat ne garantit pas qu’un fichier restera sur ce seul PC si l’utilisateur choisit un dossier synchronisé ou réseau. Capture Studio ne contrôle pas les agents de synchronisation, sauvegarde, presse-papiers tiers ou accès à distance installés sur Windows. Aucun trafic exhaustif du système n’a été enregistré pendant cette revue.
+
+## Emplacements et conservation
+
+| Étape | Emplacement | Conservation / sortie |
+|---|---|---|
+| Prises intermédiaires et aperçu de série | Objets Bitmap dans CaptureAssembly, en mémoire du processus | Pause et annulation de prise conservent la série. Retirer libère la prise ; assembler ou fermer la série libère ses images. Pas de restauration de la série brute après arrêt de l’application. Fermeture avec prises non assemblées : confirmation. |
+| Image assemblée | Mémoire d’un nouvel éditeur | L’image finale contient les pixels assemblés ; l’original ouvert dans l’autre éditeur est conservé. |
+| Brouillons de l’image finale et des autres éditeurs | `%LOCALAPPDATA%\CaptureStudio\brouillon.capture` et `%LOCALAPPDATA%\CaptureStudio\fenetres\<identifiant>\brouillon.capture` | Sauvegarde toutes les cinq secondes lorsque l’éditeur est disponible et lors de la fermeture. Copie précédente `.bak` et fichier de travail `.tmp` pour écriture atomique. Brouillons conservés pour récupération, sans échéance automatique ; vider volontairement l’image écrit un état vide. |
+| Projet enregistré | Chemin `.capture` choisi par l’utilisateur | Contient l’image originale et les annotations modifiables. Conservé jusqu’à suppression par l’utilisateur. Un projet n’est pas un export anonymisé. |
+| PNG exporté | Dossier choisi dans la boîte d’export ; dossier initial par défaut : `Images Windows\Capture Studio`, personnalisable | Fichier aplati conservé jusqu’à suppression. Le dossier Images peut être redirigé ou synchronisé par Windows. Aucun export PNG automatique des prises intermédiaires. |
+| OCR | `%TEMP%\CaptureStudio-OCR-<identifiant>.png` et fichier `.txt` associé | Exécution locale du moteur OCR Windows ; nettoyage dans un bloc finally, y compris en cas d’erreur. Un arrêt brutal ou un refus de suppression peut laisser ces fichiers temporaires. Pas d’envoi à un service OCR. |
+| Partage Windows explicite | `%TEMP%\CaptureStudio\Partages\Capture-<identifiant>.png` | Copie préparée seulement après demande de partage Windows. À chaque nouveau partage, suppression tentée des copies de plus d’un jour ; sans nouveau partage, pas de minuterie de purge. La destination choisie dans Windows reçoit le fichier. |
+
+La version portable de test utilise le dossier séparé `CaptureStudio-Test` pour ses préférences et brouillons. Une mise à jour est refusée tant qu’une série reste ouverte ; elle demande la sauvegarde des documents avant redémarrage. L’installation et la désinstallation préservent les données utilisateur.
+
+## Actions réseau et presse-papiers
+
+- La recherche de mises à jour contacte l’API publique GitHub par HTTPS et télécharge, après confirmation, un installateur vérifié. Le code de requête ne joint ni capture, ni OCR, ni projet, ni préférences. GitHub reçoit les métadonnées réseau habituelles et la version de Capture Studio dans le User-Agent.
+- Copier / Ctrl+C prépare les formats Bitmap et PNG localement. Depuis 0.22.0, les copies d’images portent également `CanUploadToCloudClipboard = 0`, le marqueur Windows demandant de ne pas synchroniser le contenu entre appareils. L’historique local du presse-papiers n’est pas désactivé. Les copies d’image des favoris de partage utilisent la même préparation.
+- Discord, WhatsApp, ChatGPT et les favoris personnalisés : action explicite qui copie l’image puis ouvre la destination. L’utilisateur choisit la conversation et colle/envoie lui-même ; l’image n’est pas jointe à l’URL ou à la commande de lancement. L’application de destination et les outils tiers restent hors du contrôle de Capture Studio.
+- Le partage Windows ouvre, sur demande, le panneau système et lui remet le fichier préparé. Son acheminement dépend ensuite de la destination choisie.
+- Sauvegarder/exporter dans OneDrive, un autre dossier synchronisé ou un partage réseau peut transmettre le fichier via Windows ou un autre service, même sans bouton Partager. Cette limite empêche une garantie absolue « aucun fichier ne quitte ce PC avant Partager ».
+
+Référence du marqueur de presse-papiers : [Microsoft — Cloud Clipboard and Clipboard History Formats](https://learn.microsoft.com/en-us/windows/win32/dataxchg/clipboard-formats#cloud-clipboard-and-clipboard-history-formats). Sa présence est vérifiée dans les données préparées ; aucune synchronisation réelle vers un compte cloud n’a été déclenchée pour les tests. Le texte copié depuis la fenêtre OCR suit les réglages Windows de copie de texte et n’est pas couvert par le marqueur ajouté aux images.
+
+## Preuves et périmètre
+
+Lecture de CaptureSeries.cs, MultiCapture.cs, Productivity.cs, ClearCapture.cs, OcrSelection.cs, NextVersion.cs, Sharing.cs, ShareApplications.cs, Updates.cs et des chemins d’installation/mise à jour. Recherche des appels HTTP dans les sources : requêtes GET du module de mise à jour, pas de chemin d’upload de capture trouvé.
+
+VerifySeriesPrivacy injecte des images synthétiques, compare les fichiers du dossier de données avant/après plusieurs prises et une annulation, puis vérifie le brouillon final récupérable sous le dossier local de test et la fermeture. VerifyUiRefinements vérifie les formats de copie et le DWORD de refus de synchronisation cloud. VerifyLoupePrivacy contrôle que les protections restent dans le rendu Bitmap/PNG destiné au presse-papiers, sans écraser le presse-papiers personnel. VerifyOcrSelection exerce le moteur OCR local sur une mire synthétique.
+
+Ces tests n’utilisent ni capture personnelle ni partage réel. Les chemins réseau, tous les fournisseurs de synchronisation et l’exécution sur une autre machine ne sont pas déclarés validés. Pour garder les fichiers sur ce seul PC, choisir un dossier local non synchronisé et tenir compte des autres logiciels qui ont accès aux fichiers ou au presse-papiers.

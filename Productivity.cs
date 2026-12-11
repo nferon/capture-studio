@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Collections.Generic;
@@ -12,7 +12,7 @@ public partial class Studio {
  static readonly Color[] DefaultColors={Color.FromArgb(115,87,255),Color.FromArgb(0,120,212),Color.FromArgb(224,68,81),Color.FromArgb(19,150,110),Color.FromArgb(244,171,44),Color.FromArgb(38,43,56)};
  void InitializeEditingTools(){
   var card=new StudioCard();sidebar.Controls.Add(card);sidebar.Controls.SetChildIndex(card,1);var paletteToggle=ModernButton(card,"Palette de couleurs ▾","",delegate{},220,false);paletteToggle.Font=new Font("Segoe UI",10,FontStyle.Bold);
-  paletteSource=new ComboBox(){DropDownStyle=ComboBoxStyle.DropDownList,FlatStyle=FlatStyle.Flat,Width=220};paletteSource.Items.AddRange(new object[]{"Classique","Couleurs de la capture","Image de référence"});paletteSource.SelectedIndex=0;card.Controls.Add(paletteSource);
+  paletteSource=new StudioComboBox(){DropDownStyle=ComboBoxStyle.DropDownList,FlatStyle=FlatStyle.Flat,Width=220};paletteSource.Items.AddRange(new object[]{"Classique","Couleurs de la capture","Image de référence"});paletteSource.SelectedIndex=0;card.Controls.Add(paletteSource);
   paletteInfo=new Label(){Width=220,Height=42,ForeColor=StudioTheme.Secondary,Text="Vos couleurs d’annotation habituelles.",Margin=new Padding(3,8,0,0)};card.Controls.Add(paletteInfo);
   var reference=ModernButton(card,"Choisir une image…","",delegate{using(var d=new OpenFileDialog(){Filter="Images|*.png;*.jpg;*.jpeg;*.bmp"})if(d.ShowDialog()==DialogResult.OK){using(var b=new Bitmap(d.FileName))preferences.ReferenceColors=ExtractPalette(b).Select(c=>c.ToArgb()).ToArray();paletteSource.SelectedIndex=2;UpdateAdaptivePalette();SavePreferences();}},220,false);
   paletteReference=reference;paletteSource.SelectedIndexChanged+=delegate{UpdateAdaptivePalette();RefreshPaletteControls();SavePreferences();};tips.SetToolTip(reference,"Utiliser les couleurs d’un logo, d’une charte ou d’une autre image, sans importer cette image dans le projet.");

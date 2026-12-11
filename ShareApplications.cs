@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Drawing;
@@ -57,7 +57,7 @@ public partial class Studio {
  IEnumerable<ShareDestination> ShareDestinations(){foreach(var name in BuiltInShareApps)yield return new ShareDestination(){Id=name,Name=name};foreach(var entry in CaptureHost.preferences.ShareApplications??new ShareDestination[0])if(entry!=null&&!String.IsNullOrWhiteSpace(entry.Id)&&!String.IsNullOrWhiteSpace(entry.Name))yield return entry;}
  ShareDestination ResolveChatGpt(){try{return ShareApplications.Installed().FirstOrDefault(a=>a.Name.Equals("ChatGPT",StringComparison.OrdinalIgnoreCase));}catch{return null;}}
  void LaunchShareApp(ShareDestination app){if(app.Id=="Discord"||app.Id=="WhatsApp"){Process.Start(new ProcessStartInfo(app.Id=="Discord"?"discord:":"whatsapp:"){UseShellExecute=true});return;}if(app.Id=="ChatGPT"){var installed=ResolveChatGpt();if(installed!=null){Process.Start(ShareApplications.Launch(installed));return;}Process.Start(new ProcessStartInfo("https://chatgpt.com/"){UseShellExecute=true});return;}Process.Start(ShareApplications.Launch(app));}
- void CopyForDestination(ShareDestination app){FinishInlineText(true);if(photo==null)return;try{using(var bitmap=Render())Clipboard.SetImage(bitmap);}catch(Exception ex){MessageBox.Show(this,ex.Message,"Copie impossible");return;}try{LaunchShareApp(app);status.Text="Image copiée — collez-la avec Ctrl+V dans "+app.Name+". Aucun envoi automatique.";}catch{MessageBox.Show(this,"L’image est copiée. Ouvrez "+app.Name+" puis collez avec Ctrl+V. Vous pouvez modifier ce raccourci dans les favoris de partage.","Ouvrir "+app.Name);}}
+ void CopyForDestination(ShareDestination app){FinishInlineText(true);if(photo==null)return;try{WriteImageClipboard();}catch(Exception ex){MessageBox.Show(this,ex.Message,"Copie impossible");return;}try{LaunchShareApp(app);status.Text="Image copiée — collez-la avec Ctrl+V dans "+app.Name+". Aucun envoi automatique.";}catch{MessageBox.Show(this,"L’image est copiée. Ouvrez "+app.Name+" puis collez avec Ctrl+V. Vous pouvez modifier ce raccourci dans les favoris de partage.","Ouvrir "+app.Name);}}
 }
 public partial class Studio {
  Form CreateShareFavoritesDialog(){

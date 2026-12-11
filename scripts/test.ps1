@@ -1,9 +1,9 @@
-﻿param([string]$BinaryDirectory=(Join-Path $PSScriptRoot '..\dist'),[switch]$IncludeOcr,[switch]$IncludeNetwork,[switch]$RequireDpiMatrix)
+param([string]$BinaryDirectory=(Join-Path $PSScriptRoot '..\dist'),[switch]$IncludeOcr,[switch]$IncludeNetwork,[switch]$RequireDpiMatrix)
 $ErrorActionPreference='Stop'
 $repo=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $bin=[IO.Path]::GetFullPath($BinaryDirectory)
 $compiler=Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
-$tests=@('VerifyDocumentTabs','VerifyUiLayout','VerifyLoupePrivacy','VerifyLoupeCenter','VerifyStartupUpdates','VerifyCaptureSeries','VerifyShareApplications','VerifyVideoCropEditing','VerifyVideoEncoder','VerifyVideoSession','VerifyDuplicateGesture','VerifyNavigationRecovery','VerifyImageAdjustments','VerifyInstallerShutdown','VerifyUpdates','VerifyCaptureDelay','VerifyClearCapture','VerifyExportShortcuts')
+$tests=@('VerifySeriesPrivacy','VerifyUiRefinements','VerifyDocumentTabs','VerifyUiLayout','VerifyLoupePrivacy','VerifyLoupeCenter','VerifyStartupUpdates','VerifyCaptureSeries','VerifyShareApplications','VerifyVideoCropEditing','VerifyVideoEncoder','VerifyVideoSession','VerifyDuplicateGesture','VerifyNavigationRecovery','VerifyImageAdjustments','VerifyInstallerShutdown','VerifyUpdates','VerifyCaptureDelay','VerifyClearCapture','VerifyExportShortcuts')
 if($IncludeOcr){$tests+='VerifyOcrSelection'}
 if($IncludeNetwork){$tests+='VerifyLiveUpdates'}
 foreach($test in $tests){

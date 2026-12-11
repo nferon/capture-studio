@@ -1,0 +1,17 @@
+using System;using System.Drawing;using System.IO;using System.Linq;using System.Reflection;using System.Collections.Generic;using System.Windows.Forms;
+class VerifySeriesPrivacy {
+ static BindingFlags f=BindingFlags.Instance|BindingFlags.NonPublic;
+ static object Get(Studio s,string n){return typeof(Studio).GetField(n,f).GetValue(s);}
+ static object Call(Studio s,string n,params object[] a){return typeof(Studio).GetMethod(n,f).Invoke(s,a);}
+ static Bitmap Image(Color color){var image=new Bitmap(40,30);using(var g=Graphics.FromImage(image))g.Clear(color);return image;}
+ static Dictionary<string,string> Snapshot(string folder){return Directory.GetFiles(folder,"*",SearchOption.AllDirectories).ToDictionary(p=>p,p=>Convert.ToBase64String(File.ReadAllBytes(p)));}
+ static void Must(bool b,string text){if(!b)throw new Exception(text);}
+ [STAThread]static void Main(){Application.EnableVisualStyles();string folder=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"test-series-privees-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(folder);
+ try{using(var root=new Studio()){
+  typeof(Studio).GetField("suppressRecovery",f).SetValue(root,true);Call(root,"InitializePersistence",folder);((StudioPreferences)Get(root,"preferences")).CheckUpdates=false;Call(root,"SetPhoto",Image(Color.Green));Call(root,"SaveDraft");var before=Snapshot(folder);
+  Call(root,"OpenCaptureSeries");var series=(CaptureSeriesDialog)Get(root,"captureSeries");Call(root,"AcceptCapture",Image(Color.Red),false);Call(root,"AcceptCapture",Image(Color.Blue),false);Call(root,"SaveDraft");Application.DoEvents();var after=Snapshot(folder);Must(before.Count==after.Count&&before.All(p=>after.ContainsKey(p.Key)&&after[p.Key]==p.Value),"Une prise intermédiaire a été écrite sur disque");Must(series.CaptureCount==2,"Série incomplète");Must(((Bitmap)Get(root,"photo")).GetPixel(0,0).G==128,"Image courante remplacée");
+  series.BeginCapture();series.CaptureFinished();Must(series.CaptureCount==2,"Annulation de prise destructrice");typeof(CaptureSeriesDialog).GetMethod("Assemble",f).Invoke(series,null);Must(series.IsDisposed,"Série non libérée après assemblage");var windows=(List<Studio>)Call(root,"CaptureWindows");var assembled=windows.Single(w=>w!=root);Call(assembled,"SaveDraft");string draft=Path.Combine((string)Get(assembled,"dataDirectory"),"brouillon.capture");Must(File.Exists(draft)&&draft.StartsWith(folder+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase),"Brouillon assemblé hors du dossier local de test");Must(((Bitmap)Get(assembled,"photo")).Height==68,"Résultat assemblé incorrect");var saved=Call(assembled,"ReadDraft");Must(saved!=null,"Brouillon final non récupérable");
+  foreach(var w in windows)typeof(Studio).GetField("dirty",f).SetValue(w,false);Call(root,"QuitApplication");Application.DoEvents();Must(root.IsDisposed&&assembled.IsDisposed,"Fermeture de la série incomplète");
+ }}finally{foreach(var file in Directory.GetFiles(folder,"*",SearchOption.AllDirectories))File.Delete(file);foreach(var sub in Directory.GetDirectories(folder,"*",SearchOption.AllDirectories).OrderByDescending(p=>p.Length))Directory.Delete(sub);Directory.Delete(folder);}
+ Console.WriteLine("PASS: prises intermédiaires en mémoire sans écriture additionnelle, original conservé, annulation préservée, assemblage libéré, brouillon final local et récupérable. Images synthétiques ; aucun partage ni presse-papiers exécuté. Ce test n’est pas une capture exhaustive du trafic réseau système.");}
+}

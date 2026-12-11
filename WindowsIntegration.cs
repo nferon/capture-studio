@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.IO.Pipes;
 using System.Linq;
@@ -42,7 +42,7 @@ public partial class Studio {
  bool OpenExternalFile(string path){
   path=Path.GetFullPath(path);if(!SupportedFile(path))throw new InvalidDataException("Formats pris en charge : .capture, PNG, JPEG et BMP.");if(!File.Exists(path))throw new FileNotFoundException("Ce fichier n’existe plus.",path);
   if(Path.GetExtension(path).Equals(".capture",StringComparison.OrdinalIgnoreCase)){var project=json.Deserialize<Project>(File.ReadAllText(path));if(project==null||project.Marks==null)throw new InvalidDataException("Projet non valide.");using(var stream=new MemoryStream(Convert.FromBase64String(project.Image)))using(var decoded=new Bitmap(stream)){var bitmap=new Bitmap(decoded);if(!ConfirmDiscard()){bitmap.Dispose();return false;}SetPhoto(bitmap);}marks=project.Marks;crop=Rectangle.Intersect(new Rectangle(project.CropX,project.CropY,Math.Max(0,project.CropWidth),Math.Max(0,project.CropHeight)),new Rectangle(Point.Empty,photo.Size));blurAmount=Math.Max(0,Math.Min(24,project.Blur));projectPath=path;RefreshSelection();ResetViewport();canvas.Invalidate();RememberProject(path);}
-  else using(var image=Image.FromFile(path)){var bitmap=new Bitmap(image);if(!ConfirmDiscard()){bitmap.Dispose();return false;}SetPhoto(bitmap);}return true;
+  else using(var image=Image.FromFile(path)){var bitmap=new Bitmap(image);if(!ConfirmDiscard()){bitmap.Dispose();return false;}SetPhoto(bitmap);imageFileName=Path.GetFileName(path);UpdateDocumentCaption();}return true;
  }
  bool ReplaceWithImage(Image image){if(image==null)return false;var bitmap=new Bitmap(image);if(!ConfirmDiscard()){bitmap.Dispose();return false;}SetPhoto(bitmap);return true;}
  void PasteImage(){if(inlineText.ContainsFocus)return;try{if(!Clipboard.ContainsImage()){status.Text="Le presse-papiers ne contient pas d’image.";return;}using(var image=Clipboard.GetImage())if(ReplaceWithImage(image))status.Text="Image collée depuis le presse-papiers.";}catch(Exception ex){status.Text="Collage indisponible : "+ex.Message;}}

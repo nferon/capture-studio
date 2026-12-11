@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.Drawing.Drawing2D;
@@ -28,7 +28,7 @@ public partial class Studio {
 public sealed class CaptureSeriesDialog:Form {
  public bool Collecting {get;private set;}
  readonly CaptureAssembly assembly=new CaptureAssembly();readonly Action<int,int> takeCapture;readonly Action<Bitmap> finish;
- readonly ListBox list=new ListBox();readonly PictureBox preview=new PictureBox();readonly ComboBox mode=new ComboBox(),layout=new ComboBox();readonly NumericUpDown delay=new NumericUpDown(),gap=new NumericUpDown();readonly Label summary=new Label();readonly Button capture=new StudioButton(),assemble=new StudioButton(),up=new StudioButton(),down=new StudioButton(),remove=new StudioButton(),pause=new StudioButton();bool busy,completed;
+ readonly ListBox list=new ListBox();readonly PictureBox preview=new PictureBox();readonly ComboBox mode=new StudioComboBox(),layout=new StudioComboBox();readonly NumericUpDown delay=new NumericUpDown(),gap=new NumericUpDown();readonly Label summary=new Label();readonly Button capture=new StudioButton(),assemble=new StudioButton(),up=new StudioButton(),down=new StudioButton(),remove=new StudioButton(),pause=new StudioButton();bool busy,completed;
  public int CaptureCount {get{return assembly.Count;}}
  public CaptureSeriesDialog(Icon icon,Action<int,int> captureAction,Action<Bitmap> assembled){
   takeCapture=captureAction;finish=assembled;Text="Série de captures — Capture Studio";Icon=icon;Size=new Size(1000,760);MinimumSize=new Size(900,660);StartPosition=FormStartPosition.CenterParent;ShowInTaskbar=true;Font=new Font("Segoe UI",10);BackColor=StudioTheme.Background;ForeColor=StudioTheme.Text;

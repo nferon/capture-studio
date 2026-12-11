@@ -1,3 +1,14 @@
+## 0.22.0 — OCR visible et commandes harmonisées
+
+- Bouton « Extraire le texte » sur la deuxième ligne, avec sélection dans l’image, sur l’écran ou toute l’image. L’OCR écran reste accessible sans image ouverte. Menu Édition à côté de Fichier pour les sélections, l’alignement et la remise à zéro.
+- Accès aux Paramètres conservé en bas des onglets Série et Vidéo. Champs déroulants adaptés au thème et flèches de sous-menu lisibles en sombre, en conservant la sélection et la navigation natives.
+- Les images importées affichent leur nom de fichier dans l’onglet, avec infobulle et indicateur de modification. Une nouvelle capture ou un collage ne conserve pas le nom de l’ancienne image.
+- Petites corrections vidéo : aide adaptée à la source, textes à hauteur automatique avec défilement en fenêtre compacte, prochaine action expliquée avant l’enregistrement et bouton inactif moins accentué. Pas de nouvelle fonction ni de refonte de la vidéo.
+- Contrôle documenté dans PRIVACY.md : prises intermédiaires de série en mémoire, brouillon local après assemblage, OCR local et aucun upload automatique identifié dans les chemins examinés. Les dossiers synchronisés/réseau et logiciels tiers limitent la garantie de stockage sur un seul PC.
+- Copies d’images et favoris de partage : marqueur Windows CanUploadToCloudClipboard à zéro pour demander de ne pas synchroniser l’image via le presse-papiers cloud. Formats PNG/Bitmap conservés pour le collage. Aucun changement de réglage Windows ni test de synchronisation réelle sur un compte cloud.
+- Tests synthétiques ajoutés pour la visibilité de l’OCR, les onglets et réglages, les aides vidéo et la copie locale, ainsi que l’absence d’écriture additionnelle des prises intermédiaires et la récupération du brouillon assemblé. Aucun partage réel ni remplacement du presse-papiers personnel pendant les tests.
+- Mise à l’échelle Windows réelle à 150 % et lecteur d’écran : toujours à valider séparément.
+
 ## 0.21.1 — outils visibles dans la fenêtre compacte
 
 - Inclut la nouvelle interface 0.21.0 décrite ci-dessous.

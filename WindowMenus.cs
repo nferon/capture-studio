@@ -2,15 +2,20 @@ using System;using System.Drawing;using System.Windows.Forms;
 sealed class StudioMenuColors:ProfessionalColorTable {
  public override Color ToolStripDropDownBackground{get{return StudioTheme.Surface;}}public override Color MenuBorder{get{return StudioTheme.Track;}}public override Color MenuItemSelected{get{return StudioTheme.Active;}}public override Color MenuItemBorder{get{return StudioTheme.Active;}}public override Color MenuItemSelectedGradientBegin{get{return StudioTheme.Active;}}public override Color MenuItemSelectedGradientEnd{get{return StudioTheme.Active;}}public override Color ImageMarginGradientBegin{get{return StudioTheme.Surface;}}public override Color ImageMarginGradientMiddle{get{return StudioTheme.Surface;}}public override Color ImageMarginGradientEnd{get{return StudioTheme.Surface;}}public override Color SeparatorDark{get{return StudioTheme.Track;}}public override Color SeparatorLight{get{return StudioTheme.Surface;}}
 }
+sealed class StudioMenuRenderer:ToolStripProfessionalRenderer {
+ public StudioMenuRenderer():base(new StudioMenuColors()){}
+ protected override void OnRenderArrow(ToolStripArrowRenderEventArgs e){e.ArrowColor=e.Item.Enabled?StudioTheme.Text:StudioTheme.Secondary;base.OnRenderArrow(e);}
+}
 public partial class Studio {
- ContextMenuStrip fileMenu,editMenu;
- void ThemeMenu(ToolStrip menu){menu.BackColor=StudioTheme.Surface;menu.ForeColor=StudioTheme.Text;menu.Renderer=new ToolStripProfessionalRenderer(new StudioMenuColors());foreach(ToolStripItem item in menu.Items){item.ForeColor=StudioTheme.Text;item.BackColor=StudioTheme.Surface;var nested=item as ToolStripMenuItem;if(nested!=null&&nested.HasDropDownItems)ThemeMenu(nested.DropDown);}}
- ContextMenuStrip StudioMenu(){var menu=new ContextMenuStrip(){Font=Font,ShowImageMargin=false,Padding=new Padding(5),Renderer=new ToolStripProfessionalRenderer(new StudioMenuColors())};menu.Opening+=delegate{ThemeMenu(menu);};return menu;}
+ ContextMenuStrip fileMenu,editMenu,ocrMenu;
+ void ThemeMenu(ToolStrip menu){menu.BackColor=StudioTheme.Surface;menu.ForeColor=StudioTheme.Text;menu.Renderer=new StudioMenuRenderer();foreach(ToolStripItem item in menu.Items){item.ForeColor=StudioTheme.Text;item.BackColor=StudioTheme.Surface;var nested=item as ToolStripMenuItem;if(nested!=null&&nested.HasDropDownItems)ThemeMenu(nested.DropDown);}}
+ ContextMenuStrip StudioMenu(){var menu=new ContextMenuStrip(){Font=Font,ShowImageMargin=false,Padding=new Padding(5),Renderer=new StudioMenuRenderer()};menu.Opening+=delegate{ThemeMenu(menu);};return menu;}
  ToolStripMenuItem MenuCommand(ContextMenuStrip menu,string text,string shortcut,Action action){var item=new ToolStripMenuItem(text,null,delegate{action();}){ShortcutKeyDisplayString=shortcut,Padding=new Padding(6,5,6,5)};menu.Items.Add(item);return item;}
  void InitializeDocumentMenus(Control fileHost){
-  hotkeyMenu=new ToolStripMenuItem();EnableDrop(this);EnableDrop(canvas);fileMenu=CreateFileMenu();editMenu=CreateEditMenu();
+  hotkeyMenu=new ToolStripMenuItem();EnableDrop(this);EnableDrop(canvas);fileMenu=CreateFileMenu();editMenu=CreateEditMenu();ocrMenu=CreateOcrMenu();
   var more=Add(fileHost,"Fichier",delegate{});more.Width=76;fileHost.Controls.SetChildIndex(more,1);more.Click+=delegate{fileMenu.Show(more,new Point(0,more.Height));};tips.SetToolTip(more,"Ouvrir, enregistrer, exporter et fermer les documents");
-  FormClosed+=delegate{fileMenu.Dispose();editMenu.Dispose();};
+  var edit=Add(fileHost,"Édition",delegate{});edit.Width=70;fileHost.Controls.SetChildIndex(edit,2);edit.Click+=delegate{editMenu.Show(edit,new Point(0,edit.Height));};tips.SetToolTip(edit,"Sélection, alignement, cadrage et suppression de l’image");
+  FormClosed+=delegate{fileMenu.Dispose();editMenu.Dispose();ocrMenu.Dispose();};
  }
  ContextMenuStrip CreateFileMenu(){
   var menu=StudioMenu();MenuCommand(menu,"Ouvrir une image ou un projet…","Ctrl+O",OpenProject);MenuCommand(menu,"Nouvel onglet","Ctrl+N",delegate{OpenNewWindow(new string[0]);});menu.Items.Add(new ToolStripSeparator());

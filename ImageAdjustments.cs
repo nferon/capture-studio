@@ -52,7 +52,7 @@ sealed class CornerSelectionCanvas:Control {
 sealed class ImageAdjustmentsDialog:Form {
  readonly Bitmap source;readonly CornerSelectionCanvas corners;readonly PictureBox preview;readonly Label info;
  readonly NumericUpDown rotation=new NumericUpDown(),brightness=new NumericUpDown(),contrast=new NumericUpDown(),saturation=new NumericUpDown(),padding=new NumericUpDown();
- CheckBox compare;readonly ComboBox background=new ComboBox(),aspect=new ComboBox();readonly CheckBox shadow=new CheckBox();readonly Button apply;readonly Timer refresh=new Timer(){Interval=180};
+ CheckBox compare;readonly ComboBox background=new StudioComboBox(),aspect=new StudioComboBox();readonly CheckBox shadow=new CheckBox();readonly Button apply;readonly Timer refresh=new Timer(){Interval=180};
  Color customColor;Bitmap result;bool changing,rendering;Control editingControls,footerControls;
  public ImageAdjustmentsDialog(Bitmap image,Icon icon,RectangleProposal initial){
   source=image;customColor=ImageProcessing.AutoBackground(image);Text="Redresser et améliorer — Capture Studio";Icon=icon;Font=new Font("Segoe UI",10);ShowInTaskbar=false;StartPosition=FormStartPosition.CenterParent;BackColor=StudioTheme.Background;
