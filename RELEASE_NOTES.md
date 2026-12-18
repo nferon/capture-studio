@@ -1,3 +1,12 @@
+## 0.23.0 — sauvegardes protégées et récupération des séries
+
+- Enregistrement des projets par écriture complète dans un temporaire local, synchronisation des données puis remplacement, avec copie précédente `.capture.bak`. Un échec de remplacement ne vide plus le projet existant. Les brouillons et préférences bénéficient du même mécanisme.
+- Récupération des séries non assemblées dans `%LOCALAPPDATA%\CaptureStudio\series` : prises, ordre, source, délai, sens et espacement. Reprise proposée au démarrage ou depuis Série. Une série interrompue reste sur le PC jusqu’à reprise ou fermeture explicite ; aucun upload n’est ajouté. Après assemblage, le résultat est sauvegardé localement avant effacement du journal brut. Fermer sans assembler demande confirmation puis efface les images de récupération. Voir PRIVACY.md pour la conservation et ses limites.
+- Ctrl+Tab / Ctrl+Maj+Tab naviguent entre les documents, en sautant le bouton de création. Contrôles de Ctrl+W et des raccourcis d’export conservés, y compris depuis un champ texte.
+- Cible .NET Framework 4.8 déclarée explicitement dans la compilation de l’application et des tests, afin d’activer les comportements DPI Windows Forms correspondants. Tests d’événements WM_DPICHANGED à 144/96 dpi avec réception effective de DpiChanged, export inchangé et commande OCR accessible.
+- Les transitions DPI simulées ne remplacent pas un essai sur un écran réglé à 150 %. Les écrans locaux restent à 120 dpi (125 %) ; la matrice réelle 100 % / 150 % reste à compléter, sans changer les réglages utilisateur.
+- Tests synthétiques : fichier projet verrouillé, copie précédente préservée, journal de série interrompu/corrompu, ordre/réglages récupérés, nettoyage et brouillon final, clavier, rendu et OCR. Données utilisateur et presse-papiers personnel exclus des fixtures.
+
 ## 0.22.0 — OCR visible et commandes harmonisées
 
 - Bouton « Extraire le texte » sur la deuxième ligne, avec sélection dans l’image, sur l’écran ou toute l’image. L’OCR écran reste accessible sans image ouverte. Menu Édition à côté de Fichier pour les sélections, l’alignement et la remise à zéro.

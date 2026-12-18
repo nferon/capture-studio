@@ -1,5 +1,13 @@
 # Améliorations à reprendre plus tard
 
+## Version 0.23.0 — sauvegardes et récupération
+
+Enregistrement atomique des projets avec copie précédente, récupération locale des séries interrompues (ordre et réglages) et navigation clavier Ctrl+Tab / Ctrl+Maj+Tab réalisés. Les tests exercent un véritable échec de remplacement avec fichier verrouillé, un journal corrompu et l’effacement explicite de la récupération.
+
+La déclaration explicite de la cible .NET 4.8 permet de tester les événements de changement de DPI de Windows Forms. Les transitions 144/96 dpi simulées sont reçues et vérifiées, mais ne constituent pas une validation sur un écran réglé à 150 %. Les écrans locaux restent à 125 % ; ce dernier essai matériel reste ouvert.
+
+La récupération des séries ajoute désormais des fichiers privés sous `%LOCALAPPDATA%\CaptureStudio\series`. Ils sont conservés après interruption et effacés après assemblage sauvegardé ou abandon confirmé. Les anciennes mentions « uniquement en mémoire » ci-dessous décrivent la version 0.22.0 ; PRIVACY.md et README.md portent le fonctionnement actuel.
+
 ## Passe autorisée le 11 décembre 2026 — version 0.22.0
 
 OCR rendu visible, commandes déplacées dans Édition, accès commun aux Paramètres, champs et sous-menus harmonisés, noms des images dans les onglets et petites corrections d’aide vidéo réalisés. La réorganisation générale et les nouvelles fonctions vidéo restent différées jusqu’aux retours d’usage.

@@ -4,7 +4,7 @@ Outil Windows de capture et d'annotation pour préparer des tutoriels : capture 
 
 ## Installer
 
-Télécharger **CaptureStudio-Setup-0.22.0.exe** depuis [la dernière version](https://github.com/nferon/capture-studio/releases/latest). L’installateur demande à l’application de sauvegarder ses projets puis de quitter proprement. Annuler une sauvegarde annule l’installation. Les versions antérieures à 0.15.1 doivent être quittées manuellement via l’icône près de l’horloge une dernière fois.
+Télécharger **CaptureStudio-Setup-0.23.0.exe** depuis [la dernière version](https://github.com/nferon/capture-studio/releases/latest). L’installateur demande à l’application de sauvegarder ses projets puis de quitter proprement. Annuler une sauvegarde annule l’installation. Les versions antérieures à 0.15.1 doivent être quittées manuellement via l’icône près de l’horloge une dernière fois.
 
 L'installation se fait pour l'utilisateur courant dans `%LOCALAPPDATA%\Programs\CaptureStudio`, sans droits administrateur. Un raccourci est créé dans le menu Démarrer. Les réglages et brouillons sont conservés séparément dans `%LOCALAPPDATA%\CaptureStudio`. Les fichiers `.capture` enregistrés par l'utilisateur ne sont pas déplacés.
 
@@ -102,7 +102,9 @@ Cliquer sur **Série** en haut pour ouvrir son onglet. Choisir **Fenêtre** ou *
 
 Les flèches changent l’ordre, **Retirer** supprime une capture de la série. Choisir un assemblage vertical ou côte à côte et l’espacement, puis **Assembler**. Le résultat s’ouvre dans un nouvel éditeur pour l’annoter, le copier, l’exporter ou enregistrer un projet. Les captures sont fusionnées dans cette image ; l’ordre n’est plus modifiable après assemblage.
 
-La série est conservée en mémoire uniquement pendant la session : l’assembler avant de quitter pour la conserver. Le nombre de prises n’est pas fixé ; les limites de mémoire et de dimensions peuvent demander de réduire la série. Aucune capture intermédiaire n’est envoyée ou enregistrée en plus sur disque.
+La série est sauvegardée automatiquement dans le dossier local `%LOCALAPPDATA%\CaptureStudio\series`, avec son ordre et ses réglages. Après interruption, la reprise est proposée au démarrage ; cliquer sur Série permet aussi de la retrouver. Pause et annulation conservent cette sauvegarde. Assembler conserve d’abord le résultat dans un brouillon local puis efface le journal brut ; fermer sans assembler demande confirmation et efface les PNG de récupération. Les prises retirées peuvent subsister dans ce journal jusqu’à sa fermeture. Le nombre de prises n’est pas fixé ; les limites de mémoire et de dimensions restent applicables. Aucun envoi de ces prises n’est ajouté.
+
+**Ctrl+Tab / Ctrl+Maj+Tab** passe au document suivant/précédent sans sélectionner le bouton « + ». **Ctrl+W** ferme le document actif. Les projets sont enregistrés par remplacement après écriture complète, avec la version précédente dans un fichier `.capture.bak`.
 
 ## Vérifications du rendu et des mises à jour
 
@@ -122,6 +124,6 @@ Les documents, séries et préparations vidéo s’ouvrent dans des onglets. Cha
 
 Fichier regroupe l’ouverture, la sauvegarde, l’export et la fermeture. Modifier regroupe les sélections, l’alignement, l’OCR et la remise à zéro. Les outils restent à gauche et les réglages de la sélection en priorité à droite. Les paramètres sont accessibles en bas à gauche ou avec Ctrl+virgule, en quatre sections : Apparence, Captures, Windows et Fichiers. Le choix du thème est immédiatement visible ; Annuler rétablit le thème précédent.
 
-Les onglets d’images importées portent leur nom de fichier, avec une infobulle pour les noms longs. Les séries restent en mémoire jusqu’à l’assemblage ; l’image finale utilise les brouillons locaux de l’éditeur. Les tests de l’interface utilisent uniquement des documents synthétiques.
+Les onglets d’images importées portent leur nom de fichier, avec une infobulle pour les noms longs. Les séries disposent d’une récupération locale à partir de la version 0.23.0 ; l’image finale utilise les brouillons locaux de l’éditeur. Les tests de l’interface utilisent uniquement des documents synthétiques.
 
 La revue des emplacements de stockage et des transmissions est détaillée dans [PRIVACY.md](PRIVACY.md). Aucun envoi automatique de capture n’a été identifié dans les chemins examinés. Les copies d’images demandent à Windows de ne pas les synchroniser par le presse-papiers cloud. Un dossier d’export synchronisé ou réseau peut néanmoins transmettre les fichiers via un service externe ; choisir un dossier local non synchronisé pour les garder sur ce seul PC.
