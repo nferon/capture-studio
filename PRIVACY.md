@@ -1,6 +1,6 @@
 # Captures en série : stockage et transmissions
 
-Revue initiale du 11 décembre 2026, actualisée pour les sources et tests de la version 0.23.0.
+Revue initiale du 11 décembre 2026, actualisée pour les sources et tests de la version 0.23.1. Le correctif DPI de 0.23.1 ne modifie aucun chemin de stockage, de copie ou de transmission ; ses tests n’ouvrent le menu OCR que sur une image synthétique, sans déclencher de capture d’écran ni de partage.
 
 ## Résultat et limites
 

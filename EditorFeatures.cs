@@ -83,5 +83,11 @@ public partial class Studio {
  }
  void EnsureTray(){if(tray!=null)return;var menu=new ContextMenuStrip();menu.Items.Add("Ouvrir Capture Studio",null,delegate{Show();WindowState=FormWindowState.Normal;Activate();});menu.Items.Add("Capturer",null,delegate{TakeCapture();});menu.Items.Add("Quitter",null,delegate{QuitApplication();});tray=new NotifyIcon(){Text="Capture Studio",Icon=Icon,Visible=true,ContextMenuStrip=menu};tray.DoubleClick+=delegate{Show();WindowState=FormWindowState.Normal;Activate();};}
  void ToggleHotkey(){string error;if(!ApplyCaptureShortcut(!hotkeyActive,preferences.HotkeyKey,preferences.HotkeyModifiers,out error,true))MessageBox.Show(this,error,"Raccourci indisponible");}
- protected override void WndProc(ref Message message){if(message.Msg==0x312&&message.WParam.ToInt32()==activeHotkeyId&&hotkeyActive){if(!capturing&&Enabled)BeginInvoke(new Action(TakeCapture));return;}base.WndProc(ref message);}
+ protected override void WndProc(ref Message message){if(message.Msg==0x312&&message.WParam.ToInt32()==activeHotkeyId&&hotkeyActive){if(!capturing&&Enabled)BeginInvoke(new Action(TakeCapture));return;}
+  // Keep the supported logical workspace when moving between monitor DPIs.
+  // Framework scaling can leave MinimumSize at the previous pixel dimensions.
+  var minimum=MinimumSize;int oldDpi=DeviceDpi;bool dpiChange=message.Msg==0x02E0;
+  base.WndProc(ref message);
+  if(dpiChange&&oldDpi>0){int newDpi=message.WParam.ToInt32()&0xffff;if(newDpi>0&&minimum!=Size.Empty)MinimumSize=new Size((int)Math.Ceiling(minimum.Width*newDpi/(double)oldDpi),(int)Math.Ceiling(minimum.Height*newDpi/(double)oldDpi));}
+ }
 }

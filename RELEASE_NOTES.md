@@ -1,3 +1,10 @@
+## 0.23.1 — OCR accessible après changement d’échelle
+
+- La taille minimale de la fenêtre suit désormais le changement de DPI du moniteur. Rétrécir la fenêtre après ce changement ne coupe plus la commande « Extraire le texte » dans le scénario reproduit.
+- Test renforcé : transitions 96/144 dpi simulées, largeur minimale, thèmes clair et sombre, bouton OCR et ouverture de ses trois choix, dimensions de l’export inchangées. Le test échouait avant le correctif.
+- Ces simulations ne valident pas un changement d’échelle Windows réel : le moniteur local est à 125 %. L’essai réel 100 % / 150 %, notamment en fenêtre étroite, reste à compléter.
+- Aucun changement de stockage ou de transmission des captures ; tests sur images synthétiques, sans modifier la mise à l’échelle Windows ni les projets ouverts.
+
 ## 0.23.0 — sauvegardes protégées et récupération des séries
 
 - Enregistrement des projets par écriture complète dans un temporaire local, synchronisation des données puis remplacement, avec copie précédente `.capture.bak`. Un échec de remplacement ne vide plus le projet existant. Les brouillons et préférences bénéficient du même mécanisme.
