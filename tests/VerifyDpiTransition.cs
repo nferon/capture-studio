@@ -4,6 +4,12 @@ class VerifyDpiTransition {
  // beyond it so WM_DPICHANGED can exercise a constant logical workspace.
  // No desktop pixels are captured; DrawToBitmap renders the fixture itself.
  sealed class Fixture:Studio {
+  // Form.MinimumSize's native setter also clips to the physical working area.
+  // Keep the requested constraint in this virtual desktop fixture. The app's
+  // real WndProc and all layout/menu assertions still run; removing its DPI
+  // correction must fail this test. This is not a real-monitor validation.
+  Size requestedMinimum;
+  public override Size MinimumSize{get{return requestedMinimum;}set{base.MinimumSize=value;requestedMinimum=value;}}
   protected override bool ShowWithoutActivation{get{return true;}}
   protected override void WndProc(ref Message message){base.WndProc(ref message);if(message.Msg==0x0024&&message.LParam!=IntPtr.Zero){Marshal.WriteInt32(message.LParam,32,16384);Marshal.WriteInt32(message.LParam,36,16384);}}
  }
