@@ -9,6 +9,17 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+      - name: Prepare UI test desktop (CI only)
+        shell: powershell
+        run: |
+          # Form.MinimumSize is constrained to the actual desktop working area.
+          # Use enough room for the 1050x720 workspace simulated at 150%.
+          # This runs only on the disposable GitHub runner, never on a user's PC.
+          Set-DisplayResolution -Width 1920 -Height 1200 -Force
+          Add-Type -AssemblyName System.Windows.Forms
+          $area=[System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
+          Write-Host "UI test desktop working area: $($area.Width)x$($area.Height)"
+          if($area.Width -lt 1800 -or $area.Height -lt 1100){throw 'UI test desktop is too small for the DPI transition test'}
       - name: Build
         shell: powershell
         run: ./build.ps1 -OutputDirectory ./dist
