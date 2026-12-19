@@ -1,12 +1,18 @@
 using System;using System.Drawing;using System.Reflection;using System.Runtime.InteropServices;using System.Windows.Forms;
 class VerifyDpiTransition {
+ // The CI desktop is only 1024x768. Allow this synthetic window to extend
+ // beyond it so WM_DPICHANGED can exercise a constant logical workspace.
+ // No desktop pixels are captured; DrawToBitmap renders the fixture itself.
+ sealed class Fixture:Studio {
+  protected override void WndProc(ref Message message){base.WndProc(ref message);if(message.Msg==0x0024&&message.LParam!=IntPtr.Zero){Marshal.WriteInt32(message.LParam,32,16384);Marshal.WriteInt32(message.LParam,36,16384);}}
+ }
  [StructLayout(LayoutKind.Sequential)]struct Rect {public int Left,Top,Right,Bottom;}
  [DllImport("user32.dll")]static extern IntPtr SendMessage(IntPtr handle,int message,IntPtr wparam,IntPtr lparam);
  [DllImport("user32.dll")]static extern uint GetDpiForWindow(IntPtr handle);
  static BindingFlags f=BindingFlags.Instance|BindingFlags.NonPublic;
  static object Call(Studio s,string n,params object[] a){return typeof(Studio).GetMethod(n,f).Invoke(s,a);}
  static object Get(Studio s,string n){return typeof(Studio).GetField(n,f).GetValue(s);}
- [STAThread]static void Main(){WindowCapture.EnableDpi();Application.EnableVisualStyles();using(var form=new Studio()){
+ [STAThread]static void Main(){WindowCapture.EnableDpi();Application.EnableVisualStyles();using(var form=new Fixture()){
   Call(form,"EnableDocumentTabs");form.ShowInTaskbar=false;form.Show();Call(form,"SetPhoto",new Bitmap(640,400));Application.DoEvents();uint real=GetDpiForWindow(form.Handle);var seen=new System.Collections.Generic.List<int>();form.DpiChanged+=delegate(object sender,DpiChangedEventArgs e){seen.Add(e.DeviceDpiNew);};
   int previous=(int)real;
   foreach(int dpi in new[]{144,96,(int)real}){
