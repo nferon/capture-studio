@@ -1,3 +1,26 @@
+## 0.24.0 — nouvelle main, inertie et OCR webcam
+
+### Une navigation plus agréable
+
+- Une main ouverte apparaît avec **Espace**, puis se ferme pendant le glissement, comme dans les outils de retouche.
+- Le déplacement réutilise un aperçu préparé en mémoire pour éviter de recalculer toute l’image à chaque prise en main. Repartir en sens inverse après avoir atteint un bord est également plus direct.
+- Une **inertie légère, facultative** prolonge les gestes rapides puis ralentit progressivement. Elle est désactivée par défaut : activez-la dans **Paramètres → Apparence → Déplacement dans l’image**.
+- Espace + glisser et le clic molette maintenu utilisent le même déplacement. Un clic arrête l’inertie sans ajouter d’annotation ; changer de zoom ou quitter l’application l’arrête aussi.
+
+### Extraire du texte depuis une webcam
+
+- Dans **Extraire le texte ▾ → Depuis la webcam…**, choisissez une caméra puis cliquez sur **Activer la caméra**.
+- Cadrez le document et cliquez sur **Figer l’image**. La caméra s’arrête avant de sélectionner la zone à lire ou toute l’image.
+- Le texte est reconnu sur le PC avec l’OCR Windows, puis présenté pour copie manuelle. La capture déjà ouverte est conservée.
+- Ce module est utilisé uniquement à la demande : aucun microphone, partage automatique ou lecture continue. Annuler ferme le module et arrête la caméra.
+
+### Notes de version et premiers essais
+
+- Un bouton **Notes de version** est disponible dans **Paramètres → Apparence**, près de la recherche de mises à jour. La page de téléchargement présente désormais uniquement les nouveautés de la version concernée ; l’historique complet reste dans le dépôt.
+- Les tests locaux sur images et caméra simulées passent, y compris les annulations, les erreurs, le flou dans l’aperçu et l’OCR Windows. **La compatibilité avec une vraie webcam reste à valider** ; Windows doit autoriser l’accès à la caméra aux applications de bureau et disposer d’une langue OCR.
+- Le déplacement ne change ni les pixels exportés ni les protections de flou/masquage. L’OCR utilise des fichiers temporaires locaux nettoyés en fin de traitement ; aucun envoi de capture n’est ajouté. Voir [le détail du stockage et ses limites](https://github.com/nferon/capture-studio/blob/main/PRIVACY.md).
+- Pour installer depuis Capture Studio : **Paramètres → Apparence → Rechercher les mises à jour**. Les projets et réglages sont conservés ; la mise à jour demande l’enregistrement des documents ouverts.
+
 ## 0.23.1 — OCR accessible après changement d’échelle
 
 - La taille minimale de la fenêtre suit désormais le changement de DPI du moniteur. Rétrécir la fenêtre après ce changement ne coupe plus la commande « Extraire le texte » dans le scénario reproduit.

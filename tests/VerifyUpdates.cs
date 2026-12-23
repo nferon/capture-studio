@@ -9,6 +9,12 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Web.Script.Serialization;
 public static class VerifyUpdates {
+ sealed class NotesProbe:Studio {public bool Opened;protected override void OpenReleaseNotes(){Opened=true;}}
+ static void TestReleaseNotes(){
+  if(StudioUpdate.ReleaseNotesUrl("v"+Studio.ReleaseVersion)!="https://github.com/nferon/capture-studio/releases/tag/v"+Studio.ReleaseVersion)throw new Exception("Adresse des notes incorrecte");
+  MustReject(()=>StudioUpdate.ReleaseNotesUrl("../outside"));
+  using(var studio=new NotesProbe())using(var dialog=(Form)Call(studio,"CreateSettingsDialog")){dialog.ShowInTaskbar=false;dialog.Show();Application.DoEvents();var matches=dialog.Controls.Find("ReleaseNotes",true);if(matches.Length!=1)throw new Exception("Bouton Notes de version absent");((Button)matches[0]).PerformClick();if(!studio.Opened)throw new Exception("Bouton Notes de version inactif");dialog.Close();}
+ }
  static void MustReject(Action action){try{action();}catch(System.IO.InvalidDataException){return;}throw new Exception("Publication invalide acceptee");}
  static readonly BindingFlags Flags=BindingFlags.Instance|BindingFlags.NonPublic;
  static object Call(object obj,string method,params object[] args){return typeof(Studio).GetMethod(method,Flags).Invoke(obj,args);}
@@ -34,7 +40,7 @@ public static class VerifyUpdates {
   MustReject(()=>StudioUpdate.VersionFromTag("v1.0.0-preview"));
   MustReject(()=>StudioUpdate.VersionFromTag("../../installer.exe"));
   using(var form=new Studio()){if(!form.Text.Contains(Studio.ReleaseVersion))throw new Exception("Version UI incorrecte");}
-  TestSession();
+  TestSession();TestReleaseNotes();
   Console.WriteLine("PASS: version, depot epingle, prerelease/brouillon refuses, empreinte obligatoire, fichier altere refuse et limite de taille.");
  }
 }

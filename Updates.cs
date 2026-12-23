@@ -19,6 +19,7 @@ public static class StudioUpdate {
  public const string Repository="nferon/capture-studio";
  public const string LatestApi="https://api.github.com/repos/"+Repository+"/releases/latest";
  public static Version VersionFromTag(string tag){Version version;if(tag==null||!Regex.IsMatch(tag,@"^v\d+\.\d+\.\d+$")||!Version.TryParse(tag.Substring(1),out version))throw new InvalidDataException("Numéro de version non valide.");return version;}
+ public static string ReleaseNotesUrl(string tag){VersionFromTag(tag);return "https://github.com/"+Repository+"/releases/tag/"+tag;}
  public static StudioReleaseAsset Installer(StudioRelease release){
   if(release==null||release.draft||release.prerelease)throw new InvalidDataException("La version n’est pas une publication stable.");
   string version=VersionFromTag(release.tag_name).ToString(3),name="CaptureStudio-Setup-"+version+".exe";
@@ -46,6 +47,7 @@ public static class StudioUpdate {
 
 public partial class Studio {
  bool checkingUpdates;
+ protected virtual void OpenReleaseNotes(){Process.Start(new ProcessStartInfo(StudioUpdate.ReleaseNotesUrl("v"+ReleaseVersion)){UseShellExecute=true});}
  protected virtual Task<StudioRelease> FetchUpdateRelease(){return StudioUpdate.Latest();}
  protected virtual void NotifyUpdateAvailable(StudioRelease release){QueueUpdateNotification(release);}
  async Task CheckUpdates(bool interactive){

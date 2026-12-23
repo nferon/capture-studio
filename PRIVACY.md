@@ -1,6 +1,10 @@
 # Captures en série : stockage et transmissions
 
-Revue initiale du 11 décembre 2026, actualisée pour les sources et tests de la version 0.23.1. Le correctif DPI de 0.23.1 ne modifie aucun chemin de stockage, de copie ou de transmission ; ses tests n’ouvrent le menu OCR que sur une image synthétique, sans déclencher de capture d’écran ni de partage.
+Depuis 0.24.0 — OCR webcam ponctuel : l’ouverture du module liste les caméras mais ne les active pas. Le bouton Activer ouvre uniquement le flux vidéo de la caméra choisie, sans microphone. Aperçu et image figée restent en mémoire ; la caméra est arrêtée avant la sélection OCR et lors de l’annulation/fermeture. L’image n’est pas ajoutée automatiquement à un projet ou à un brouillon. Seule la zone validée passe dans le moteur OCR Windows existant, avec son PNG et son texte temporaires sous `%TEMP%` supprimés dans un bloc finally (un arrêt brutal peut les laisser). Aucun upload, partage ou copie automatique n’est ajouté. Noms et identifiants des caméras ne sont ni enregistrés dans les préférences ni journalisés. Tests sur caméra simulée et texte synthétique ; aucun périphérique réel activé pendant les tests.
+
+Depuis 0.24.0 — navigation : l’aperçu aplati de déplacement reste uniquement en mémoire, limité à 2048 pixels sur son plus grand côté, au plus un par éditeur. Il est invalidé après modification de l’image, du recadrage ou des annotations et libéré au remplacement de l’image ou à la fermeture de l’éditeur. Les protections de flou/masquage sont conservées dans cet aperçu ; le curseur n’est pas ajouté à l’export. La préférence booléenne `PanInertia` rejoint les réglages locaux existants, désactivée par défaut. Aucun stockage d’image supplémentaire ni transmission n’est ajouté.
+
+Revue initiale du 11 décembre 2026, actualisée pour les sources et tests de la version 0.24.0. Le correctif DPI de 0.23.1 ne modifie aucun chemin de stockage, de copie ou de transmission ; ses tests n’ouvrent le menu OCR que sur une image synthétique, sans déclencher de capture d’écran ni de partage.
 
 ## Résultat et limites
 

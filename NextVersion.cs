@@ -12,7 +12,7 @@ public partial class Studio {
   if(e.Control&&!e.Alt&&!e.Shift&&e.KeyCode==Keys.O){FinishInlineText(true);OpenProject();e.SuppressKeyPress=true;return true;}
   if(TryExportShortcut(e.KeyData)){e.SuppressKeyPress=true;return true;}
   if(TextInputFocused())return false;
-  if(e.KeyCode==Keys.Space&&!e.Control&&!e.Alt){spaceHeld=true;canvas.Cursor=Cursors.Hand;e.SuppressKeyPress=true;return true;}
+  if(e.KeyCode==Keys.Space&&!e.Control&&!e.Alt){spaceHeld=true;UpdatePanCursor();SchedulePanPreview();e.SuppressKeyPress=true;return true;}
   if(!e.Control)return false;
   if(e.KeyCode==Keys.A){SelectImage();e.SuppressKeyPress=true;return true;}
   if(e.KeyCode==Keys.C){CopyCompleteImage();e.SuppressKeyPress=true;return true;}
@@ -33,8 +33,8 @@ public partial class Studio {
  void CopyCompleteImage(){if(photo==null)return;FinishInlineText(true);try{WriteImageClipboard();status.Text="Image copiée avec ses annotations • Ctrl+V dans Discord ou une autre application";}catch(Exception ex){status.Text="Copie indisponible : "+ex.Message;}}
  void DrawImageSelection(Graphics g){if(!imageSelected)return;var r=ViewRect;using(var pen=new Pen(Color.FromArgb(115,87,255),2/scale)){pen.DashStyle=System.Drawing.Drawing2D.DashStyle.Dash;g.DrawRectangle(pen,r.Left+1/scale,r.Top+1/scale,r.Width-2/scale,r.Height-2/scale);}}
  void InitializeNextVersion(){
-  KeyUp+=delegate(object sender,KeyEventArgs e){if(e.KeyCode==Keys.Space){spaceHeld=false;if(panning&&panButton==MouseButtons.Left)EndPan();if(!panning)canvas.Cursor=Cursors.Default;}};
-  Deactivate+=delegate{spaceHeld=false;if(panning)EndPan();};
+  KeyUp+=delegate(object sender,KeyEventArgs e){if(e.KeyCode==Keys.Space){spaceHeld=false;if(panning&&panButton==MouseButtons.Left)EndPan();UpdatePanCursor();}};
+  Deactivate+=delegate{foreach(var window in CaptureWindows()){window.spaceHeld=false;window.EndPan();}};
  }
  void QuitApplication(){if(captureHost==null&&documentTabs!=null&&videoDialog!=null&&!videoDialog.IsDisposed){videoDialog.Close();if(!videoDialog.IsDisposed)return;}if(VideoBusy){CaptureHost.videoDialog.Show();CaptureHost.videoDialog.Activate();MessageBox.Show(this,"Arrêtez la vidéo puis fermez sa fenêtre avant de quitter.","Vidéo en cours");return;}if(captureHost!=null){Close();return;}if(!CloseSeriesBeforeExit())return;var windows=CaptureWindows();foreach(var window in windows){window.FinishInlineText(true);if(!window.ConfirmDiscard())return;}closingCaptureWindows=true;foreach(var window in windows)if(window!=this){window.explicitQuit=true;window.Close();}explicitQuit=true;Close();if(!IsDisposed)explicitQuit=false;closingCaptureWindows=false;}
  void HandleWindowClosing(FormClosingEventArgs e){

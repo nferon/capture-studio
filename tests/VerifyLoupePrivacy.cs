@@ -14,6 +14,7 @@ public class VerifyLoupePrivacy {
    var blur=new Mark(){Kind="Flou local",X=64,Y=64,BX=160,BY=160,BlurSigma=3};
    foreach(bool before in new[]{true,false}){
     marks.Clear();if(before)marks.Add(blur);marks.Add(lens);if(!before)marks.Add(blur);
+    Call(s,"PreparePanPreview");MustStayBlurred((Bitmap)Get(s,"cachedPanPreview"),new Point(352,160),"Aperçu de déplacement");
     using(var rendered=(Bitmap)Call(s,"Render"))using(var stream=new MemoryStream()){rendered.Save(stream,ImageFormat.Png);stream.Position=0;using(var png=new Bitmap(stream))MustStayBlurred(png,new Point(352,160),"PNG");}
     var data=(DataObject)Call(s,"BuildImageClipboard");using(var bitmap=(Bitmap)data.GetData(DataFormats.Bitmap))MustStayBlurred(bitmap,new Point(352,160),"Presse-papiers Bitmap");using(var pngStream=(MemoryStream)data.GetData("PNG"))using(var bitmap=new Bitmap(pngStream))MustStayBlurred(bitmap,new Point(352,160),"Presse-papiers PNG");
     var canvas=(Control)Get(s,"canvas");canvas.Size=new Size(850,600);foreach(float view in new[]{1f,1.5f}){Call(s,"ZoomAt",view,new Point(425,300));Call(s,"UpdateViewport");float scale=(float)Get(s,"scale"),ox=(float)Get(s,"ox"),oy=(float)Get(s,"oy");using(var displayed=new Bitmap(canvas.Width,canvas.Height)){canvas.DrawToBitmap(displayed,canvas.ClientRectangle);MustStayBlurred(displayed,new Point((int)(352*scale+ox),(int)(160*scale+oy)),"Éditeur");}}

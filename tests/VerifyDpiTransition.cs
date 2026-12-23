@@ -34,7 +34,7 @@ class VerifyDpiTransition {
   var menu=(ContextMenuStrip)Get(form,"ocrMenu");
   // Show() is synchronous. Inspect immediately: this non-activating fixture
   // must not depend on retaining focus over the user's foreground window.
-  try{button.PerformClick();if(!menu.Visible||menu.Items.Count!=3)throw new Exception("Le bouton OCR n’ouvre pas ses trois choix : "+scenario);foreach(ToolStripItem item in menu.Items)if(!item.Available||!item.Enabled)throw new Exception("Choix OCR inaccessible : "+item.Text);}finally{menu.Close();}
+  try{button.PerformClick();if(!menu.Visible||menu.Items.Count!=4)throw new Exception("Le bouton OCR n’ouvre pas ses quatre choix : "+scenario);foreach(ToolStripItem item in menu.Items)if(!item.Available||!item.Enabled)throw new Exception("Choix OCR inaccessible : "+item.Text);}finally{menu.Close();}
   using(var output=(Bitmap)Call(form,"Render"))if(output.Size!=new Size(640,400))throw new Exception("Le changement de DPI altère l’export");
  }
  [STAThread]static void Main(){WindowCapture.EnableDpi();Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);foreach(string theme in new[]{"Clair","Sombre"})using(var form=new Fixture()){
@@ -53,6 +53,6 @@ class VerifyDpiTransition {
    // 1050 physical pixels at every DPI. Keep it narrow for the next transition.
    Console.WriteLine("DPI="+dpi+", fenêtre="+form.Size+", minimum="+form.MinimumSize);form.Size=form.MinimumSize;Application.DoEvents();VerifyOcr(form,dpi,"largeur minimale / "+theme);
    using(var view=new Bitmap(form.Width,form.Height)){form.DrawToBitmap(view,new Rectangle(Point.Empty,form.Size));view.Save(System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"verification-transition-dpi-"+dpi+"-"+theme+"-minimum.png"));}
-  }if(!seen.Contains(144)||!seen.Contains(96))throw new Exception("Transitions non traitees par Windows Forms");typeof(Studio).GetField("explicitQuit",f).SetValue(form,true);form.Close();Console.WriteLine("PASS: transitions 96/144 dpi simulées et largeur minimale, thème "+theme+", bouton OCR non coupé et trois choix ouverts, export inchangé. DPI réel du moniteur : "+real+" ; ceci ne valide pas un écran Windows réel à 150 %.");
+  }if(!seen.Contains(144)||!seen.Contains(96))throw new Exception("Transitions non traitees par Windows Forms");typeof(Studio).GetField("explicitQuit",f).SetValue(form,true);form.Close();Console.WriteLine("PASS: transitions 96/144 dpi simulées et largeur minimale, thème "+theme+", bouton OCR non coupé et quatre choix ouverts, export inchangé. DPI réel du moniteur : "+real+" ; ceci ne valide pas un écran Windows réel à 150 %.");
  }}
 }

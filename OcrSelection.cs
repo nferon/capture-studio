@@ -9,8 +9,8 @@ using System.Windows.Forms;
 public partial class Studio {
  bool ocrBusy;
  ContextMenuStrip CreateOcrMenu(){var menu=StudioMenu();var choices=AddOcrChoices(menu.Items);menu.Opening+=delegate{SetOcrChoices(choices);};return menu;}
- ToolStripItem[] AddOcrChoices(ToolStripItemCollection items){return new[]{items.Add("Sélectionner dans l’image…",null,delegate{StartOcr(false,true);}),items.Add("Sélectionner sur l’écran…",null,delegate{StartOcr(true,true);}),items.Add("Toute l’image",null,delegate{Ocr();})};}
- void SetOcrChoices(ToolStripItem[] choices){bool idle=!CaptureHost.ocrBusy&&!CaptureHost.capturing;choices[0].Enabled=choices[2].Enabled=idle&&photo!=null;choices[1].Enabled=idle;}
+ ToolStripItem[] AddOcrChoices(ToolStripItemCollection items){return new[]{items.Add("Sélectionner dans l’image…",null,delegate{StartOcr(false,true);}),items.Add("Sélectionner sur l’écran…",null,delegate{StartOcr(true,true);}),items.Add("Toute l’image",null,delegate{Ocr();}),items.Add("Depuis la webcam…",null,delegate{StartWebcamOcr();})};}
+ void SetOcrChoices(ToolStripItem[] choices){bool idle=!CaptureHost.ocrBusy&&!CaptureHost.capturing;choices[0].Enabled=choices[2].Enabled=idle&&photo!=null;choices[1].Enabled=choices[3].Enabled=idle;}
  void AddOcrMenu(ContextMenuStrip menu){
   var entry=new ToolStripMenuItem("Extraire du texte (OCR)");
   var choices=AddOcrChoices(entry.DropDownItems);entry.DropDownOpening+=delegate{SetOcrChoices(choices);};menu.Items.Add(entry);

@@ -60,6 +60,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $version=[regex]::Match((Get-Content ./VersionInfo.cs -Raw),'ReleaseVersion="([0-9.]+)"').Groups[1].Value
-          gh release create "v$version" ./artifacts/* --target $env:GITHUB_SHA --title "Capture Studio $version" --notes-file ./RELEASE_NOTES.md
+          $sections=[regex]::Split((Get-Content ./RELEASE_NOTES.md -Raw),'(?m)(?=^## )')
+          $current=$sections | Where-Object {$_ -match ('^## '+[regex]::Escape($version)+'(?:\s|$)')} | Select-Object -First 1
+          if(!$current){throw 'Release notes for this version are missing'}
+          $notes=Join-Path $env:RUNNER_TEMP 'capture-studio-release-notes.md'
+          Set-Content -LiteralPath $notes -Value $current.Trim() -Encoding utf8
+          gh release create "v$version" ./artifacts/* --target $env:GITHUB_SHA --title "Capture Studio $version" --notes-file $notes
           if($LASTEXITCODE -ne 0){throw 'Release publication failed'}
 

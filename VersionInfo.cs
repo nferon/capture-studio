@@ -1,6 +1,6 @@
 using System.Reflection;
 [assembly:AssemblyTitle("Capture Studio")]
 [assembly:AssemblyProduct("Capture Studio")]
-[assembly:AssemblyVersion("0.23.1.0")]
-[assembly:AssemblyFileVersion("0.23.1.0")]
-public partial class Studio { public const string ReleaseVersion="0.23.1"; }
+[assembly:AssemblyVersion("0.24.0.0")]
+[assembly:AssemblyFileVersion("0.24.0.0")]
+public partial class Studio { public const string ReleaseVersion="0.24.0"; }

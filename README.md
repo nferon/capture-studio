@@ -2,13 +2,21 @@
 
 Outil Windows de capture et d'annotation pour préparer des tutoriels : capture de zone, de fenêtre ou de l'écran, retardateur, flèches, numéros, texte, loupes circulaires, surlignage, masques et flou local.
 
+## Module OCR webcam
+
+Dans **Extraire le texte ▾ → Depuis la webcam…**, choisir une caméra puis cliquer sur **Activer la caméra**. Cadrer le document, cliquer sur **Figer l’image**, puis sélectionner une zone ou toute l’image pour l’OCR local. La caméra est arrêtée avant cette sélection et à l’annulation ; aucun microphone ni lecture continue n’est utilisé. La capture déjà ouverte est conservée. Windows doit autoriser l’accès à la caméra aux applications de bureau. Les tests utilisent une caméra simulée ; la compatibilité avec une vraie webcam reste à valider.
+
 ## Installer
 
-Télécharger **CaptureStudio-Setup-0.23.1.exe** depuis [la dernière version](https://github.com/nferon/capture-studio/releases/latest). L’installateur demande à l’application de sauvegarder ses projets puis de quitter proprement. Annuler une sauvegarde annule l’installation. Les versions antérieures à 0.15.1 doivent être quittées manuellement via l’icône près de l’horloge une dernière fois.
+Télécharger **CaptureStudio-Setup-0.24.0.exe** depuis [la dernière version](https://github.com/nferon/capture-studio/releases/latest). L’installateur demande à l’application de sauvegarder ses projets puis de quitter proprement. Annuler une sauvegarde annule l’installation. Les versions antérieures à 0.15.1 doivent être quittées manuellement via l’icône près de l’horloge une dernière fois.
 
 L'installation se fait pour l'utilisateur courant dans `%LOCALAPPDATA%\Programs\CaptureStudio`, sans droits administrateur. Un raccourci est créé dans le menu Démarrer. Les réglages et brouillons sont conservés séparément dans `%LOCALAPPDATA%\CaptureStudio`. Les fichiers `.capture` enregistrés par l'utilisateur ne sont pas déplacés.
 
 Windows 10/11 et .NET Framework 4.8 sont requis. L'OCR nécessite les composants OCR Windows et une langue prise en charge installée. Le paquet et l'installateur ne sont pas signés Authenticode à ce stade.
+
+## Notes de version
+
+Consulter [les nouveautés et les téléchargements](https://github.com/nferon/capture-studio/releases) ou [l’historique complet](RELEASE_NOTES.md). Dans l’application : **Paramètres → Apparence → Notes de version**.
 
 ## Mises à jour
 
